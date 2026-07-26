@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 完全使用手册</title>
+<style>
+:root {
+  --bg-top: #e6edf6; --bg-mid: #d4dfef; --bg-bot: #becce2;
+  --text: #0c1a2b; --kl: #0047e0; --kl-light: rgba(0,71,224,0.08);
+  --acc: #5b7aad; --card: rgba(255,255,255,0.45);
+  --card-hover: rgba(255,255,255,0.65); --border: rgba(12,26,43,0.1);
+  --bad: #c0392b; --good: #1a7a4c;
+  --font: 'Georgia','Noto Serif SC','STSong','Songti SC',serif;
+  --font-sans: -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:linear-gradient(175deg,var(--bg-top)0%,var(--bg-mid)45%,var(--bg-bot)100%);background-attachment:fixed;color:var(--text);line-height:1.78;font-size:15px;-webkit-font-smoothing:antialiased;min-height:100vh;position:relative}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");background-size:180px 180px}
+a{color:var(--kl);text-decoration:none;transition:color .2s}a:hover{color:var(--text)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+.top-nav{position:sticky;top:0;z-index:100;background:rgba(230,237,246,0.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;gap:2rem;height:54px;position:relative;z-index:2}
+.top-nav .logo{font-size:15px;font-weight:700;color:var(--text);letter-spacing:.03em;white-space:nowrap}
+.top-nav .tabs{display:flex;gap:1.8rem;height:100%}
+.top-nav .tab{font-size:13.5px;color:var(--acc);padding:0 .15rem;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap;font-weight:400}
+.top-nav .tab.active{color:var(--kl);border-bottom-color:var(--kl);font-weight:700}
+.top-nav .tab:hover{color:var(--kl)}
+
+.main-wrap{display:flex;min-height:calc(100vh - 54px);position:relative;z-index:1}
+.sidebar{width:260px;flex-shrink:0;padding:2.5rem 1.5rem;border-right:1px solid var(--border);position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(12,26,43,0.15) transparent}
+.sidebar h3{font-size:12px;letter-spacing:.1em;color:var(--acc);margin-bottom:1.2rem;font-weight:400;text-transform:uppercase}
+.sidebar ul{list-style:none}.sidebar li{margin-bottom:.3rem}
+.sidebar li a{display:block;padding:.4rem .6rem;border-radius:4px;font-size:13.5px;color:var(--text);cursor:pointer;transition:all .15s}
+.sidebar li a:hover{background:var(--card);color:var(--kl)}
+.sidebar li a.active{background:var(--kl-light);color:var(--kl);font-weight:700}
+.content{flex:1;padding:3rem 3rem 6rem}.page{display:none;position:relative;z-index:1}.page.active{display:block}
+
+h1{font-size:28px;font-weight:400;margin-bottom:.5rem;color:var(--text);letter-spacing:.02em}
+h1+.subtitle{color:var(--acc);font-size:14px;margin-bottom:2.5rem}
+h2{font-size:19px;font-weight:700;margin:2.5rem 0 .75rem;color:var(--text)}
+h3{font-size:15px;font-weight:700;margin:1.5rem 0 .5rem;color:var(--kl)}
+h4{font-size:14px;font-weight:700;margin:1rem 0 .4rem;color:var(--text)}
+p{margin-bottom:.85rem}
+strong{color:var(--kl);font-weight:700}
+.acc-text{color:var(--acc)}.small{font-size:13px;color:var(--acc)}
+
+.sec{border-bottom:1px solid var(--border)}
+.sec-header{display:flex;align-items:center;justify-content:space-between;padding:1.3rem 0;cursor:pointer;user-select:none;transition:color .15s}
+.sec-header:hover{color:var(--kl)}.sec-header h2{margin:0;font-size:17px;font-weight:400;letter-spacing:.02em}
+.sec-header .arrow{font-size:13px;color:var(--acc);transition:transform .25s}
+.sec.open .sec-header .arrow{transform:rotate(180deg)}
+.sec-body{max-height:0;overflow:hidden;transition:max-height .45s ease,padding .3s}
+.sec.open .sec-body{max-height:100000px;padding-bottom:1.5rem}
+
+.card{background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin:1rem 0;transition:background .2s}
+.card:hover{background:var(--card-hover)}.card-sm{padding:1rem}
+.card-title{font-size:14px;font-weight:700;color:var(--kl);margin-bottom:.5rem}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;margin:1rem 0}
+.card-grid-2{grid-template-columns:repeat(2,1fr)}
+.card-grid-3{grid-template-columns:repeat(3,1fr)}
+
+.flow-h{display:flex;align-items:stretch;gap:0;margin:1.5rem 0;flex-wrap:wrap}
+.flow-step{flex:1;min-width:100px;text-align:center;position:relative;padding:1rem .6rem}
+.flow-step .step-num{width:36px;height:36px;border-radius:50%;background:var(--kl);color:#fff;font-size:13px;font-weight:700;line-height:36px;margin:0 auto .6rem;display:block}
+.flow-step .step-label{font-size:14px;font-weight:700;color:var(--text);margin-bottom:.2rem}
+.flow-step .step-desc{font-size:12px;color:var(--acc);line-height:1.5}
+.flow-arrow{display:flex;align-items:center;justify-content:center;color:var(--kl);font-size:18px;font-weight:700;min-width:36px}
+.flow-v{display:flex;flex-direction:column;gap:0;margin:1.5rem 0}
+.flow-row{display:flex;align-items:flex-start;gap:1rem;padding:.55rem 0}
+.flow-dot{width:10px;height:10px;border-radius:50%;background:var(--kl);flex-shrink:0;margin-top:5px}
+.flow-row .flow-content{flex:1}.flow-row .flow-content strong{display:block;font-size:14px;margin-bottom:.1rem}
+.flow-row .flow-content span{font-size:12.5px;color:var(--acc)}
+
+.compare-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0}
+.compare-card{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:8px;padding:1.25rem;text-align:center}
+.compare-card .c-icon{font-size:28px;margin-bottom:.5rem}
+.compare-card .c-title{font-size:15px;font-weight:700;color:var(--kl);margin-bottom:.5rem}
+.compare-card .c-body{font-size:13px;color:var(--text);line-height:1.6}
+.compare-card .c-note{font-size:11px;color:var(--acc);margin-top:.5rem;font-style:italic}
+
+.prompt-block{background:rgba(12,26,43,0.04);border:1px solid var(--border);border-radius:6px;padding:1.25rem 1.5rem;margin:.85rem 0;font-size:13.5px;line-height:1.7;white-space:pre-wrap;position:relative;overflow-x:auto}
+.prompt-block .lang{position:absolute;top:.5rem;right:.75rem;font-size:11px;color:var(--acc);letter-spacing:.06em;text-transform:uppercase}
+
+.fail-card{border-left:3px solid var(--bad);padding:.85rem 1rem;margin:.75rem 0;background:rgba(192,57,43,0.06);border-radius:0 6px 6px 0;font-size:13.5px}
+.fail-card strong{color:var(--bad)}.fail-card .label{font-size:11px;letter-spacing:.06em;color:var(--bad);font-weight:700;margin-bottom:.3rem}
+.good-card{border-left:3px solid var(--good);padding:.85rem 1rem;margin:.75rem 0;background:rgba(26,122,76,0.06);border-radius:0 6px 6px 0;font-size:13.5px}
+.good-card strong{color:var(--good)}.good-card .label{font-size:11px;letter-spacing:.06em;color:var(--good);font-weight:700;margin-bottom:.3rem}
+
+.matrix-wrap{display:grid;grid-template-columns:80px 1fr 1fr;grid-template-rows:auto 1fr 1fr;gap:0;margin:1.5rem 0;font-size:13px}
+.matrix-wrap .m-empty{}.matrix-wrap .m-axis-top{text-align:center;font-weight:700;color:var(--acc);font-size:12px;padding:.5rem;letter-spacing:.04em}
+.matrix-wrap .m-axis-side{writing-mode:vertical-rl;text-orientation:mixed;text-align:center;font-weight:700;color:var(--acc);font-size:12px;padding:.5rem;letter-spacing:.04em;display:flex;align-items:center;justify-content:center}
+.matrix-wrap .m-cell{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--border);padding:.75rem;text-align:center}
+.matrix-wrap .m-cell .m-tag{display:inline-block;padding:.15rem .5rem;border-radius:3px;font-size:11px;font-weight:700;margin-bottom:.4rem}
+.matrix-wrap .m-cell .m-label{font-weight:700;color:var(--text);font-size:13px;margin-bottom:.2rem}
+.matrix-wrap .m-cell .m-desc{font-size:11px;color:var(--acc);line-height:1.4}
+
+.ladder{display:flex;flex-direction:column;gap:.5rem;margin:1.5rem 0}
+.ladder-step{display:flex;align-items:flex-start;gap:1rem;padding:.85rem 1rem;border-radius:8px;background:var(--card);border:1px solid var(--border)}
+.ladder-step .l-num{width:32px;height:32px;border-radius:50%;background:var(--kl);color:#fff;font-size:13px;font-weight:700;line-height:32px;text-align:center;flex-shrink:0}
+.ladder-step .l-body{flex:1}.ladder-step .l-body strong{font-size:14px}.ladder-step .l-body span{font-size:12.5px;color:var(--acc);display:block;margin-top:.15rem}
+.ladder-step.l-current{background:var(--kl-light);border-color:var(--kl)}
+
+.iter-table{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:13px}
+.iter-table th,.iter-table td{border:1px solid var(--border);padding:.6rem .7rem;vertical-align:top}
+.iter-table th{background:var(--kl-light);font-size:11px}
+.iter-table td.ver-bad{background:rgba(192,57,43,0.04);font-size:12px;color:var(--bad)}
+.iter-table td.ver-ok{background:rgba(91,122,173,0.06);font-size:12px}
+.iter-table td.ver-good{background:rgba(26,122,76,0.05);font-size:12px;color:var(--good)}
+
+.usage-tip{background:var(--kl-light);border:1px solid rgba(0,71,224,0.15);border-radius:6px;padding:.6rem .85rem;margin-top:.6rem;font-size:12.5px;color:var(--text);line-height:1.6}
+.usage-tip::before{content:'💡 使用提示：';font-weight:700;color:var(--kl)}
+.mini-chain{display:flex;align-items:center;gap:.3rem;margin:.6rem 0;font-size:12px;flex-wrap:wrap}
+.mini-chain .mc-step{background:var(--kl-light);padding:.25rem .6rem;border-radius:4px;color:var(--kl);font-weight:700;white-space:nowrap}
+.mini-chain .mc-arrow{color:var(--acc)}
+
+.case-toggle{display:inline-block;padding:.5rem 1rem;border:1.5px solid var(--kl);border-radius:6px;color:var(--kl);font-size:14px;font-weight:700;cursor:pointer;margin:1rem 0;transition:all .2s}
+.case-toggle:hover{background:var(--kl);color:#fff}
+.case-body{max-height:0;overflow:hidden;transition:max-height .5s ease}.case-body.open{max-height:30000px}
+.case-step{margin:1rem 0;padding:1rem 1.25rem;background:var(--card);border:1px solid var(--border);border-radius:8px}
+.case-step .cs-num{display:inline-block;background:var(--kl);color:#fff;padding:.15rem .6rem;border-radius:3px;font-size:12px;font-weight:700;margin-bottom:.5rem}
+.case-step .cs-prompt{background:rgba(12,26,43,0.04);padding:.6rem .8rem;border-radius:4px;font-size:13px;margin:.4rem 0;white-space:pre-wrap}
+.case-step .cs-output{background:rgba(26,122,76,0.04);border-left:3px solid var(--good);padding:.6rem .8rem;border-radius:0 4px 4px 0;font-size:12.5px;margin:.4rem 0;color:var(--text)}
+.case-step .cs-note{font-size:12px;color:var(--acc);margin-top:.4rem;font-style:italic}
+
+.info-box{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;font-size:13px}
+.info-box .ib-title{font-weight:700;color:var(--kl);margin-bottom:.5rem;font-size:14px}
+
+table{width:100%;border-collapse:collapse;margin:1.2rem 0;font-size:13.5px}
+th,td{border-bottom:1px solid var(--border);padding:.7rem .8rem;text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--kl);font-size:12px;letter-spacing:.05em;text-transform:uppercase}td strong{color:var(--text)}
+
+.intro-block{border-left:3px solid var(--kl);padding:1rem 1.25rem;margin:1.5rem 0;font-size:14px;background:var(--kl-light);border-radius:0 6px 6px 0}
+.intro-block strong{color:var(--text)}
+
+.search-wrap{text-align:center;padding:3rem 0 2rem}
+.search-wrap h1{font-size:26px;margin-bottom:.5rem}
+.search-wrap .sub{color:var(--acc);font-size:14px;margin-bottom:2rem}
+.search-box{display:inline-flex;align-items:center;gap:0;border:1.5px solid var(--kl);border-radius:8px;overflow:hidden;background:var(--card)}
+.search-box input{border:none;outline:none;padding:.85rem 1.3rem;font-size:15px;font-family:var(--font);background:transparent;color:var(--text);width:360px;max-width:65vw}
+.search-box input::placeholder{color:var(--acc)}
+.search-box button{padding:.85rem 1.6rem;background:var(--kl);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .2s}
+.search-box button:hover{opacity:.88}
+.match-result{text-align:center;padding:1rem;font-size:14px;color:var(--acc)}.match-result strong{color:var(--kl)}
+.result-wrap{max-width:860px;margin:0 auto;padding:0 0 4rem;display:none}
+.prof-header{text-align:center;margin-bottom:2.5rem}
+.prof-header h2{font-size:24px;font-weight:400;margin-bottom:.4rem}
+.prof-header .badge{display:inline-block;padding:.3rem .9rem;background:var(--kl-light);color:var(--kl);border-radius:20px;font-size:12px;letter-spacing:.05em;margin-bottom:.75rem;font-weight:700}
+.prof-section{margin-bottom:2.5rem}
+.prof-section h3{font-size:15px;font-weight:700;color:var(--kl);margin-bottom:.75rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+.scene-card{margin-bottom:1rem;padding:1.25rem 1.5rem;background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:8px}
+.scene-card .scene-num{font-size:12px;color:var(--acc);letter-spacing:.06em;margin-bottom:.25rem}
+.scene-card h4{font-size:14px;font-weight:700;margin:0 0 .3rem;color:var(--text)}
+.scene-card .scene-desc{font-size:13px;color:var(--acc);margin-bottom:.75rem}
+.mistakes-list{list-style:none}
+.mistakes-list li{padding:.5rem 0;border-bottom:1px solid var(--border);font-size:13.5px;display:flex;gap:.5rem}
+.mistakes-list li:last-child{border-bottom:none}
+.mistakes-list li .m-bad{color:var(--bad);flex-shrink:0;font-weight:700;font-size:13px}
+.mistakes-list li .m-fix{color:var(--good);flex-shrink:0;font-weight:700;font-size:13px;margin-left:.3rem}
+.quick-card{border-left:3px solid var(--kl);padding:.8rem 1rem;margin:.75rem 0;font-size:13.5px;background:var(--card);border-radius:0 6px 6px 0}
+.quick-card .qc-model{display:block;font-size:11px;color:var(--acc);margin-top:.2rem}
+.checklist{list-style:none;padding:0}.checklist li{padding:.35rem 0;font-size:13.5px;display:flex;align-items:flex-start;gap:.5rem}
+.checklist li::before{content:'☐';color:var(--kl);font-size:15px;flex-shrink:0}
+
+/* ══ Home page ══ */
+.hero{text-align:center;padding:3rem 1rem 2.5rem}
+.hero h1{font-size:32px;font-weight:400;letter-spacing:.03em}
+.hero p{font-size:15px;color:var(--acc);max-width:600px;margin:0.75rem auto 0}
+.home-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin:1.5rem 0 3rem}
+.home-card{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:12px;padding:2rem 1.5rem;text-align:center;transition:all .25s;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.home-card:hover{background:var(--card-hover);transform:translateY(-3px);box-shadow:0 8px 30px rgba(12,26,43,0.08)}
+.home-card .hc-icon{font-size:40px;margin-bottom:1rem}
+.home-card .hc-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:.5rem}
+.home-card .hc-pos{font-size:13px;color:var(--kl);font-weight:700;margin-bottom:.75rem;letter-spacing:.03em}
+.home-card .hc-who{font-size:17px;font-weight:700;color:var(--kl);padding:.35rem 0 .5rem;margin-bottom:.85rem;text-align:center;line-height:1.45;letter-spacing:.02em;width:100%;border-bottom:2px solid var(--kl);background:var(--kl-light)}
+.home-card .hc-desc{font-size:13px;color:var(--acc);line-height:1.6;margin-bottom:1rem;flex:1}
+.home-card .hc-btn{display:inline-block;padding:.5rem 2rem;border:1.5px solid var(--kl);border-radius:6px;color:var(--kl);font-size:14px;font-weight:700;transition:all .2s}
+.home-card .hc-btn:hover{background:var(--kl);color:#fff}
+
+/* ══ 大白话页面 ══ */
+#page-easy{font-size:16px;line-height:1.85}
+#page-easy h1{font-size:30px}
+#page-easy h2{font-size:21px;margin:2.8rem 0 1rem}
+#page-easy h3{font-size:17px}
+#page-easy .subtitle{font-size:15px}
+.easy-section{margin:2.2rem 0}
+.easy-section h2{font-size:20px;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+.easy-cat{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:10px;margin-bottom:1rem;overflow:hidden}
+.easy-cat-header{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.5rem;cursor:pointer;user-select:none;transition:background .15s}
+.easy-cat-header:hover{background:rgba(0,71,224,0.03)}
+.easy-cat-header .ec-left{display:flex;align-items:center;gap:1rem}
+.easy-cat-header .ec-icon{font-size:28px}
+.easy-cat-header .ec-name{font-size:16px;font-weight:700;color:var(--text)}
+.easy-cat-header .ec-sub{font-size:12px;color:var(--acc)}
+.easy-cat-header .ec-arrow{color:var(--acc);font-size:14px;transition:transform .25s}
+.easy-cat.open .easy-cat-header .ec-arrow{transform:rotate(180deg)}
+.easy-cat-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.easy-cat.open .easy-cat-body{max-height:4000px}
+.easy-cat-inner{padding:0 1.5rem 1.5rem}
+.easy-example{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:.75rem 0}
+.easy-q{padding:.75rem 1rem;border-radius:6px;font-size:13.5px;line-height:1.5}
+.easy-q.bad-q{background:rgba(192,57,43,0.05);border:1px solid rgba(192,57,43,0.15)}
+.easy-q.good-q{background:rgba(26,122,76,0.05);border:1px solid rgba(26,122,76,0.15)}
+.easy-q .q-label{font-size:11px;font-weight:700;letter-spacing:.05em;margin-bottom:.35rem}
+.easy-q.bad-q .q-label{color:var(--bad)}.easy-q.good-q .q-label{color:var(--good)}
+
+.step-box{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;margin:.6rem 0;background:var(--card);border-radius:8px;font-size:14px}
+.step-box .sb-num{width:28px;height:28px;border-radius:50%;background:var(--kl);color:#fff;font-size:13px;font-weight:700;line-height:28px;text-align:center;flex-shrink:0}
+.step-box .sb-text{flex:1}
+
+.warn-box{background:rgba(192,57,43,0.05);border:1px solid rgba(192,57,43,0.2);border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;font-size:13.5px}
+.warn-box .warn-title{font-weight:700;color:var(--bad);margin-bottom:.5rem}
+
+.cheat-sheet{background:var(--card);border:2px solid var(--kl);border-radius:12px;padding:2rem;margin:2rem 0}
+.cheat-sheet h3{text-align:center;margin-top:0;font-size:18px}
+
+@media(max-width:860px){.sidebar{display:none}.content{padding:1.5rem 1.25rem 4rem}.top-nav{padding:0 1rem;gap:1rem}.top-nav .tab{font-size:12px}
+.search-box input{width:200px}.compare-3,.home-cards,.card-grid-2,.card-grid-3{grid-template-columns:1fr}.flow-h{flex-direction:column}.flow-arrow{transform:rotate(90deg);min-width:auto;padding:.5rem 0}
+.matrix-wrap{grid-template-columns:60px 1fr 1fr}.easy-example{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <span class="logo">AI 完全使用手册</span>
+  <div class="tabs">
+    <button class="tab active" data-tab="home">首页</button>
+    <button class="tab" data-tab="general">通用 Prompt</button>
+    <button class="tab" data-tab="special">专属 Prompt</button>
+    <button class="tab" data-tab="easy">大白话用AI</button>
+  </div>
+</nav>
+
+<div class="main-wrap">
+<aside class="sidebar" id="sidebar"><h3>章节</h3><ul id="chapterNav"></ul></aside>
+<main class="content">
+
+<!-- ═══════════ HOME ═══════════ -->
+<div class="page active" id="page-home">
+<div class="hero">
+  <h1>AI 完全使用手册</h1>
+  <p>三个入口，覆盖从入门到精通的 AI 使用指南。选择最适合你的栏目，开始学习。</p>
+</div>
+<div class="home-cards">
+<div class="home-card" data-goto="general">
+  <div class="hc-who">如果你刚开始认真用 AI，想系统学会怎么和它沟通</div>
+  <div class="hc-icon">📖</div><div class="hc-title">通用 Prompt</div>
+  <div class="hc-pos">方法论 · 系统学习</div>
+  <div class="hc-desc">跨职业、跨平台的 Prompt 沟通原则。从「随便问」到「有意识地设计 AI 协作」，7 章循序渐进。</div>
+  <span class="hc-btn">进入</span>
+</div>
+<div class="home-card" data-goto="special">
+  <div class="hc-who">如果你已经在用 AI，想找到自己职业专属的高效用法</div>
+  <div class="hc-icon">🎯</div><div class="hc-title">专属 Prompt</div>
+  <div class="hc-pos">按职业定制 · 即查即用</div>
+  <div class="hc-desc">输入你的职业，匹配最适合你的 Prompt 模板。覆盖程序员、编辑、教师、律师等 10 个职业，每个职业含高频场景、常见错误和速查卡片。</div>
+  <span class="hc-btn">进入</span>
+</div>
+<div class="home-card" data-goto="easy">
+  <div class="hc-who">如果你对 AI 不太熟悉，但想学会用它帮忙处理日常问题</div>
+  <div class="hc-icon">💬</div><div class="hc-title">大白话用AI</div>
+  <div class="hc-pos">零基础入门 · 一看就会</div>
+  <div class="hc-desc">不讲技术、不教规则。把 AI 当成一个耐心的朋友——从怎么打开、怎么提问，到生活常识、健康养生、子女教育，分类教你用大白话问 AI。</div>
+  <span class="hc-btn">进入</span>
+</div>
+</div>
+</div>
+
+<!-- ═══════════ 通用 Prompt ═══════════ -->
+<div class="page" id="page-general">
+<h1>通用 Prompt 方法论</h1>
+<p class="subtitle">跨职业、跨平台的稳定沟通原则。不教咒语，教你怎么把任务定义清楚。</p>
+
+<div class="sec open" id="sec-ch1">
+<div class="sec-header"><h2>1. 认识你的 AI 协作者</h2><span class="arrow">▾</span></div>
+<div class="sec-body">
+<h3>1.1 AI 怎么「想」的</h3>
+<p>AI 不是像人一样「真正理解」你的意图，而是根据输入内容、上下文和训练中的语言模式生成最可能适合的回答。AI 的表现取决于：<strong>你给的</strong>信息是否足够、任务目标是否明确、语言是否存在歧义、输出格式是否清楚。</p>
+<div class="fail-card"><div class="label">❌ 失败案例</div><strong>问：</strong>「帮我写一份市场分析报告。」<br><strong>AI 输出：</strong>一份泛泛的、看起来像模板的报告——没有具体行业、没有数据来源、没有判断。<br><strong>问题：</strong>没告诉 AI 分析哪个市场、给谁看、用什么数据、多长、什么格式。</div>
+<div class="good-card"><div class="label">✅ 修正后</div><strong>问：</strong>「请分析 2024 年中国新能源汽车市场的竞争格局。目标读者是投资部门总监。使用我提供的 3 份行业报告数据。输出：核心发现（3 点）+ 竞争梯队表 + 风险提示。全文不超过 800 字。」<br><strong>AI 输出：</strong>一份有明确观点、有数据支撑、格式清晰的分析摘要。</div>
+<h3>1.2 三种信息模式</h3>
+<p>Andrew Ng 课程核心框架：<strong>先判断问题类型，再选对的信息获取方式。</strong></p>
+<div class="compare-3">
+<div class="compare-card"><div class="c-icon">📚</div><div class="c-title">预训练知识</div><div class="c-body">常识解释、基础概念、方法总结——AI 从训练数据中已掌握的内容。</div><div class="c-note">「这个问题有标准答案吗？」</div></div>
+<div class="compare-card"><div class="c-icon">🔍</div><div class="c-title">Web Search</div><div class="c-body">今日新闻、实时价格、新趋势——需要最新网页信息补强。</div><div class="c-note">「答案今天和昨天一样吗？」</div></div>
+<div class="compare-card"><div class="c-icon">🔬</div><div class="c-title">Deep Research</div><div class="c-body">多来源比较、争议话题、高风险决策——需要系统整理多方观点。</div><div class="c-note">「需要看多方观点吗？」</div></div>
+</div>
+<h4>信息模式决策树</h4>
+<div class="flow-h"><div class="flow-step"><span class="step-num">1</span><div class="step-label">你的问题是？</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num" style="background:var(--acc)">A</span><div class="step-label">常识/定义/方法</div><div class="step-desc">→ 预训练知识</div></div><div class="flow-arrow"></div><div class="flow-step"><span class="step-num" style="background:var(--acc)">B</span><div class="step-label">最新/实时/本地</div><div class="step-desc">→ Web Search</div></div><div class="flow-arrow"></div><div class="flow-step"><span class="step-num" style="background:var(--acc)">C</span><div class="step-label">复杂/争议/高风险</div><div class="step-desc">→ Deep Research</div></div></div>
+<h3>1.4 Prompt 策略选择矩阵</h3>
+<div class="matrix-wrap"><div class="m-empty"></div><div class="m-axis-top">任务复杂度低</div><div class="m-axis-top">任务复杂度高</div><div class="m-axis-side">信息明确</div><div class="m-cell"><span class="m-tag" style="background:rgba(26,122,76,0.12);color:var(--good)">直接指令</span><div class="m-label">一句话 Prompt</div><div class="m-desc">角色+任务即可。适用：翻译、摘要、简单计算</div></div><div class="m-cell"><span class="m-tag" style="background:rgba(0,71,224,0.1);color:var(--kl)">结构化 Prompt</span><div class="m-label">七大组成完整填写</div><div class="m-desc">适用：商业报告、深度文章、技术方案</div></div><div class="m-axis-side">信息模糊</div><div class="m-cell"><span class="m-tag" style="background:rgba(91,122,173,0.1);color:var(--acc)">探索式</span><div class="m-label">先让 AI 提问</div><div class="m-desc">「我需要XX，但不确定细节。请先问我需要补充什么。」</div></div><div class="m-cell"><span class="m-tag" style="background:rgba(0,71,224,0.1);color:var(--kl)">链式迭代</span><div class="m-label">Prompt Chaining</div><div class="m-desc">拆成多步，每步验证。适用：策略方案、产品设计、复杂分析</div></div></div>
+<h3>1.3 新手与高手的区别</h3>
+<p>差别不在「文采」，而在三个能力：<strong>任务拆解</strong>、<strong>模式选择</strong>、<strong>批判性使用</strong>。</p>
+<div class="card"><p class="card-title">自测 10 问</p><ol style="padding-left:1.5rem;font-size:13.5px;line-height:2.2"><li>我能否判断什么时候该用 web search？</li><li>问问题时是否给够了上下文？</li><li>会不会默认 AI 的顺从等于正确？</li><li>是否要求 AI 提出反对意见？</li><li>是否让 AI 先组织思路，再写文本？</li><li>是否用 AI 来 critique，而不只是生成？</li><li>是否把图片纳入工作流？</li><li>能否把模糊创意拆成可执行步骤？</li><li>能否用 AI 做简单工作原型？</li><li>是否知道什么时候必须人工复核？</li></ol></div>
+
+<h3>1.5 什么时候不该用 AI</h3>
+<p>用久了容易产生一个错觉：<strong>AI 什么都能做。</strong>但实际上有明确的边界。知道什么时候不用 AI，和知道什么时候用，同等重要。</p>
+<table><tr><th>场景</th><th>原因</th><th>替代做法</th></tr>
+<tr><td><strong>需要 100% 准确的事实</strong>（法律条款、财务数字、药品剂量）</td><td>AI 会「自信地犯错」——给出流畅但错误的信息</td><td>查原始文件；用 AI 辅助检索但自己核实</td></tr>
+<tr><td><strong>涉及个人判断的敏感决策</strong>（裁员、投资、医疗方案）</td><td>AI 没有承担后果的能力，它的建议只是参考</td><td>AI 提供信息框架，但决策权保留在人手里</td></tr>
+<tr><td><strong>需要原创性突破的创意工作</strong></td><td>AI 是基于已有模式的组合，不是真正的原创</td><td>用 AI 发散初稿，但核心创意和取舍由人完成</td></tr>
+<tr><td><strong>需要深度同理心的沟通</strong>（道歉信、挽留客户、安慰朋友）</td><td>AI 的「共情」是模拟的，读者能感受到差异</td><td>自己写草稿，用 AI 检查语气是否得当，但不要让它替你写</td></tr>
+</table>
+</div></div>
+
+<div class="sec" id="sec-ch2">
+<div class="sec-header"><h2>2. Prompt 核心原理</h2><span class="arrow">▾</span></div>
+<div class="sec-body">
+<h3>2.1 好的 Prompt 是什么</h3><p>一本好的 Prompt 不是堆砌术语，而是一份<strong>工作简报</strong>。</p>
+<div class="fail-card"><div class="label">❌ 模糊指令</div>「写一篇关于某品牌的文章。」<br><strong>问题：</strong>AI 只能用「平均正确」的模板填——没有品牌特色，读起来像 AI 写的。</div>
+<div class="good-card"><div class="label">✅ 清晰简报</div>「为关注设计、科技和生活方式的城市白领，撰写一篇某品牌新品观察。重点不是参数，而是它如何改变日常体验。全文 1500 字，开头从场景切入。不用「颠覆」「重新定义」。」</div>
+<h3>2.2 Prompt 七大组成</h3>
+<div class="card-grid"><div class="card card-sm"><span class="card-title">① 角色</span><br><span class="small">AI 以什么身份工作</span></div><div class="card card-sm"><span class="card-title">② 任务</span><br><span class="small">需要完成什么动作</span></div><div class="card card-sm"><span class="card-title">③ 背景</span><br><span class="small">项目、受众、语境</span></div><div class="card card-sm"><span class="card-title">④ 输入材料</span><br><span class="small">哪些内容可用</span></div><div class="card card-sm"><span class="card-title">⑤ 输出格式</span><br><span class="small">结果如何呈现</span></div><div class="card card-sm"><span class="card-title">⑥ 约束条件</span><br><span class="small">能做什么/不能做什么</span></div><div class="card card-sm"><span class="card-title">⑦ 评价标准</span><br><span class="small">什么才算合格</span></div></div>
+<div class="flow-h" style="margin:1.5rem 0"><div class="flow-step"><span class="step-num">①②</span><div class="step-label">定身份+派任务</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">③④</span><div class="step-label">给背景+给材料</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">⑤⑥</span><div class="step-label">定格式+画边界</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">⑦</span><div class="step-label">定标准</div></div></div>
+<h3>2.3 六大核心原则</h3>
+<div class="flow-v"><div class="flow-row"><div class="flow-dot"></div><div class="flow-content"><strong>一、具体，不模糊</strong><span>「写得高级一点」→「语言克制、有杂志感；多用具体场景和材质细节」</span></div></div><div class="flow-row"><div class="flow-dot"></div><div class="flow-content"><strong>二、一次一个主要任务</strong><span>不一锅端——先分析市场定位，再写文章，最后生成标题</span></div></div><div class="flow-row"><div class="flow-dot"></div><div class="flow-content"><strong>三、说明受众</strong><span>同一产品面对程序员和退休老人写法完全不同</span></div></div><div class="flow-row"><div class="flow-dot"></div><div class="flow-content"><strong>四、告诉 AI 你的偏好</strong><span>语言简洁、不要鸡汤、不要网络流行语、不要明显 AI 腔</span></div></div><div class="flow-row"><div class="flow-dot"></div><div class="flow-content"><strong>五、明确边界</strong><span>不虚构事实、不确定时标注「待核实」、不泄露内部信息</span></div></div><div class="flow-row"><div class="flow-dot"></div><div class="flow-content"><strong>六、允许 AI 先提问</strong><span>「如果关键信息不足，请先列出需要补充的问题，不要直接开始」</span></div></div></div>
+<h3>2.4 Prompt 成熟度阶梯</h3>
+<div class="ladder"><div class="ladder-step"><div class="l-num">L1</div><div class="l-body"><strong>模糊指令</strong><span>「帮我写点什么」——输出随机，不可预测</span></div></div><div class="ladder-step"><div class="l-num">L2</div><div class="l-body"><strong>有结构</strong><span>明确角色+任务+输出格式——输出可预期，但缺乏个性</span></div></div><div class="ladder-step l-current"><div class="l-num">L3</div><div class="l-body"><strong>有上下文+示例</strong><span>加了受众、风格规则和 Few-shot 示例——输出接近你的标准</span></div></div><div class="ladder-step"><div class="l-num">L4</div><div class="l-body"><strong>链式+迭代</strong><span>拆成多步，每步验证并修正——输出稳定、高质量、可复用</span></div></div></div>
+</div></div>
+
+<div class="sec" id="sec-ch3"><div class="sec-header"><h2>3. 构建有效 Prompt 的技法</h2><span class="arrow">▾</span></div><div class="sec-body">
+<h3>3.1 角色型 Prompt</h3><p>角色不是越夸张越好——<strong>「你是世界上最伟大的销售」</strong>不如<strong>「你有 10 年 B2B 销售经验，擅长从客户痛点切入」</strong>。</p>
+<div class="fail-card"><div class="label">❌ 常见错误</div>给 AI 一个「万能大师」角色——角色太宽泛，AI 不知道怎么收窄判断。</div>
+<div class="good-card"><div class="label">✅ 正确做法</div>角色 + 三个约束：专业领域 + 经验年限 + 不该做什么。</div>
+<h3>3.2 结构化输出</h3><table><tr><th>格式</th><th>适合</th><th>示例场景</th></tr><tr><td><strong>表格</strong></td><td>比较、整理</td><td>竞品功能对比/课程表</td></tr><tr><td><strong>JSON</strong></td><td>程序读取、数据库</td><td>内容数据库/API 返回</td></tr><tr><td><strong>YAML</strong></td><td>人类阅读、存档</td><td>项目配置/写作风格档案</td></tr></table>
+<h3>3.3 分步推理</h3><div class="flow-h"><div class="flow-step"><span class="step-num">1</span><div class="step-label">理解</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">2</span><div class="step-label">拆分</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">3</span><div class="step-label">提炼</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">4</span><div class="step-label">判断</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">5</span><div class="step-label">输出</div></div></div>
+<h3>3.4 少样本示范</h3><p><strong>示例比抽象形容词更能传达风格。</strong></p>
+<h3>3.5 上下文工程</h3><p>Andrew Ng 比喻：<strong>AI = 聪明顾问，但读不懂你的潜台词。</strong></p>
+</div></div>
+
+<div class="sec" id="sec-ch4"><div class="sec-header"><h2>4. 进阶工作流</h2><span class="arrow">▾</span></div><div class="sec-body">
+<h3>4.1 提示词链</h3><div class="flow-h"><div class="flow-step"><span class="step-num">①</span><div class="step-label">分析</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">②</span><div class="step-label">差异</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">③</span><div class="step-label">主题</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">④</span><div class="step-label">方案</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">⑤</span><div class="step-label">文案</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">⑥</span><div class="step-label">评估</div></div></div>
+<h3>4.2 迭代式修改</h3><div class="flow-h"><div class="flow-step"><span class="step-num">1</span><div class="step-label">发散</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">2</span><div class="step-label">筛选</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">3</span><div class="step-label">深化</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">4</span><div class="step-label">写作</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">5</span><div class="step-label">编辑</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">✓</span><div class="step-label" style="color:var(--kl)">定稿</div></div></div>
+<h3>4.4 渐进式优化示范</h3>
+<table class="iter-table"><tr><th style="width:12%">版本</th><th style="width:28%">Prompt</th><th style="width:40%">AI 输出摘要</th><th style="width:20%">评分</th></tr>
+<tr><td class="ver-bad"><strong>V1 原始</strong></td><td>「写一篇关于新能源汽车的文章」</td><td>泛泛而谈行业趋势，无数据、无观点、无读者针对性。</td><td>★★☆☆☆ 不可用</td></tr>
+<tr><td class="ver-ok"><strong>V2 加角色+背景</strong></td><td>「你是一位汽车行业分析师。面向投资者写一篇竞争格局分析。1500 字。」</td><td>有了基本框架，但观点是「平均正确」的。</td><td>★★★☆☆ 可用但平庸</td></tr>
+<tr><td class="ver-ok"><strong>V3 加数据+约束</strong></td><td>「使用我提供的 Q3 销量数据。重点分析 20-30 万价格带。禁用「赋能」「颠覆」。」</td><td>有数据支撑，语言不再空泛。但结构并列，没有递进。</td><td>★★★★☆ 接近可用</td></tr>
+<tr><td class="ver-good"><strong>V4 加示例+结构</strong></td><td>「参考我的分析风格。结构：现象→原因→影响。每段开头用数据，结尾给判断。」</td><td>有递进逻辑、有数据锚点、有编辑判断。可直接交付。</td><td>★★★★★ 可交付</td></tr></table>
+<h3>4.5 System Prompt</h3><p>AI 的「长期工作手册」：它是谁、擅长什么、不能做什么、如何说话、输出什么格式。</p>
+<h3>4.6 Prompt 版本管理</h3>
+<div class="info-box"><div class="ib-title">📋 管理你的 Prompt 库</div><p>推荐用 Markdown 文件记录每次优化：改了什么、为什么改、效果如何。一个月后你会拥有自己的 Prompt 知识库。</p></div>
+<div class="info-box"><div class="ib-title">🔧 不同模型的行为差异</div><table style="font-size:12.5px"><tr><th>模型</th><th>特点</th><th>Prompt 注意事项</th></tr><tr><td><strong>Claude</strong></td><td>更谨慎，需要明确边界</td><td>给出「可以做什么」的正面指令比「不能做什么」更有效</td></tr><tr><td><strong>GPT-4</strong></td><td>更顺从，依赖角色设定</td><td>小心 Sycophancy——它会顺着你的预设走</td></tr><tr><td><strong>DeepSeek</strong></td><td>推理强，中文理解好</td><td>中文内容可少给角色设定，多给具体任务</td></tr><tr><td><strong>Gemini</strong></td><td>搜索整合好，多模态强</td><td>利用其搜索能力；长上下文是其优势</td></tr></table></div>
+</div></div>
+
+<div class="sec" id="sec-ch5"><div class="sec-header"><h2>5. 避坑与质量</h2><span class="arrow">▾</span></div><div class="sec-body">
+<h3>5.1 警惕 AI 的「讨好」</h3><p>AI 倾向于顺着用户说。<strong>如果问题里带了立场，AI 很可能顺势同意。</strong></p>
+<div class="fail-card"><div class="label">❌ 预设立场</div>「某品牌这次发布会很失败，帮我分析为什么。」→ AI 顺着你找理由。</div>
+<div class="good-card"><div class="label">✅ 中立提问</div>「请客观分析：哪些做得好，哪些存在问题。同时提出你可能看到的、我没提到的反对观点。」</div>
+<h3>5.2 八大常见错误</h3><table><tr><th>错误</th><th>纠正</th></tr><tr><td>任务太模糊</td><td>说明什么算「好」</td></tr><tr><td>没优先级</td><td>「准确＞清晰＞自然＞华丽」</td></tr><tr><td>没受众</td><td>明确谁来读、关心什么</td></tr><tr><td>没示例</td><td>提供具体文本/视觉样本</td></tr><tr><td>一步要终稿</td><td>先提纲→初稿→修改</td></tr><tr><td>忽略事实核查</td><td>事实性内容人工核验</td></tr><tr><td>没规定「不知道怎么办」</td><td>「资料未提供」，不自编</td></tr><tr><td>Prompt 过长且矛盾</td><td>清晰 300 字＞混乱 2000 字</td></tr></table>
+</div></div>
+
+<div class="sec" id="sec-ch6"><div class="sec-header"><h2>6. 多模态与更多能力</h2><span class="arrow">▾</span></div><div class="sec-body">
+<h3>6.1 让 AI「看图」</h3><p>上传图片分析构图、色彩、情绪、品牌气质。</p>
+<h3>6.2 让 AI「做图」</h3><p><strong>不会写图像 Prompt？先让文本 AI 帮你写。</strong></p>
+<h3>6.3 数据处理与分析</h3><p>AI 可读表格、汇总、画图、找趋势。</p>
+<h3>6.4 搭个小工具</h3><p>非程序员也能用 AI 做原型。</p>
+</div></div>
+
+<div class="sec" id="sec-ch7"><div class="sec-header"><h2>7. 通用速查</h2><span class="arrow">▾</span></div><div class="sec-body">
+<h3>万能 Prompt 结构</h3>
+<div class="prompt-block"># 角色 / # 任务 / # 背景 / # 输入资料 / # 核心目标 / # 输出格式 / # 风格要求 / # 约束条件 / # 判断标准 / # 工作方式</div>
+<ul class="checklist" style="columns:2;column-gap:2rem"><li>说清楚任务了吗？</li><li>说明受众了吗？</li><li>提供足够背景了吗？</li><li>给出输入资料了吗？</li><li>明确输出格式了吗？</li><li>说明语言和风格了吗？</li><li>说明不能做什么了吗？</li><li>告诉 AI 信息不足时怎么办了吗？</li><li>给了评价标准吗？</li><li>任务是否该拆成几步？</li><li>结果需要事实核查吗？</li><li>最终判断仍由你完成吗？</li></ul>
+</div></div>
+</div>
+
+<!-- ═══════════ 专属 Prompt ═══════════ -->
+<div class="page" id="page-special">
+<div class="search-wrap"><h1>找到你的专属 Prompt</h1><p class="sub">输入你的职业，匹配最适合你的 AI 协作方式</p>
+<div class="search-box"><input type="text" id="profInput" placeholder="例如：初中语文老师、前端工程师……" onkeydown="if(event.key==='Enter')document.getElementById('btnMatch').click()"><button id="btnMatch">生成</button></div>
+<div class="match-result" id="matchMsg"></div></div>
+<div class="result-wrap" id="resultWrap"></div>
+</div>
+
+<!-- ═══════════ 大白话用AI ═══════════ -->
+<div class="page" id="page-easy">
+<h1>大白话用AI</h1>
+<p class="subtitle">不讲技术，不教规则。把 AI 当成一个耐心的朋友——你问得越清楚，它答得越有用。</p>
+
+<!-- ══ 怎么开始 ══ -->
+<div class="easy-section"><h2>怎么开始使用 AI？</h2>
+<p>现在用 AI 不需要安装复杂软件。三种方式，从简单到复杂：</p>
+<div class="compare-3">
+<div class="compare-card"><div class="c-icon">📱</div><div class="c-title">微信小程序</div><div class="c-body">在微信里搜索「腾讯元宝」「文心一言」「Kimi」等小程序，点开就能用，不用下载。</div><div class="c-note"><strong>难度：最简单</strong>，适合第一次尝试</div></div>
+<div class="compare-card"><div class="c-icon">📲</div><div class="c-title">手机 App</div><div class="c-body">在应用商店搜索「DeepSeek」「豆包」「Kimi」，下载后用手机号注册即可。</div><div class="c-note"><strong>难度：中等</strong>，功能更全，支持语音输入</div></div>
+<div class="compare-card"><div class="c-icon">💻</div><div class="c-title">电脑网页</div><div class="c-body">在浏览器里打开 chat.deepseek.com 或 kimi.moonshot.cn，注册后直接在电脑上用。</div><div class="c-note"><strong>难度：中等</strong>，打字更方便，适合较长问题</div></div>
+</div>
+<div class="intro-block"><strong>推荐：</strong>先用微信小程序试试看——不需要下载任何东西。觉得好用了，再下载 App 用语音输入功能（长按麦克风直接说话，比打字省力）。</div></div>
+
+<!-- ══ 什么时候问 ══ -->
+<div class="easy-section"><h2>什么情况下问 AI？AI 能帮你做什么？</h2>
+<div class="card-grid card-grid-2">
+<div class="card card-sm"><span class="card-title">✅ 适合问 AI 的</span><p class="small">查资料、解释概念、写菜谱、推荐行程、修改文字、翻译、总结文章、给建议、回答日常问题、帮忙想问题怎么表达</p></div>
+<div class="card card-sm"><span class="card-title">⚠ 不适合问 AI 的</span><p class="small">诊断疾病、法律建议、投资决策、涉及身份证/银行卡/密码的问题、需要最新实时信息的（除非打开搜索功能）</p></div>
+</div>
+<div class="intro-block"><strong>一句话判断：</strong>把它当成一个知识面很广但没见过你、不知道今天几号的朋友。可以聊知识、聊想法、聊生活。但不能把钱、健康和隐私交给它单独决定。</div></div>
+
+<!-- ══ 五大分类 ══ -->
+<div class="easy-section"><h2>五大常用场景</h2><p>点击每类展开，看怎么问 AI 更好。</p>
+
+<!-- Cat 1 -->
+<div class="easy-cat"><div class="easy-cat-header" onclick="this.parentElement.classList.toggle('open')"><div class="ec-left"><span class="ec-icon">🏠</span><div><div class="ec-name">生活常识</div><div class="ec-sub">菜谱、家居、出行、日常问题</div></div></div><span class="ec-arrow">▾</span></div>
+<div class="easy-cat-body"><div class="easy-cat-inner">
+<p>这类问题 AI 很擅长。关键是<strong>把情况说清楚</strong>，而不是只扔一个词。</p>
+<div class="easy-example"><div class="easy-q bad-q"><div class="q-label">❌ 太笼统</div>「推荐一道菜」<br>→ AI 会随便推荐一道，可能你根本不爱吃。</div><div class="easy-q good-q"><div class="q-label">✅ 说清楚</div>「推荐一道不放辣椒的、适合老人吃的家常菜。家里有豆腐、青菜和鸡蛋。」<br>→ AI 会根据你家冰箱里的食材推荐。</div></div>
+<div class="easy-example"><div class="easy-q bad-q"><div class="q-label">❌ 太笼统</div>「怎么去除冰箱异味？」</div><div class="easy-q good-q"><div class="q-label">✅ 说清楚</div>「冰箱有股鱼腥味，已经擦过一遍还是有味道。有什么简单有效的方法？」<br>→ AI 知道你试过什么，推荐的方案更有针对性。</div></div>
+<div class="intro-block"><strong>核心技巧：</strong>告诉 AI 你已经做了什么、手头有什么——就像跟一个帮忙出主意的朋友聊天一样。</div>
+</div></div></div>
+
+<!-- Cat 2 -->
+<div class="easy-cat"><div class="easy-cat-header" onclick="this.parentElement.classList.toggle('open')"><div class="ec-left"><span class="ec-icon">🩺</span><div><div class="ec-name">养生健康</div><div class="ec-sub">饮食调理、身体不适、养生知识</div></div></div><span class="ec-arrow">▾</span></div>
+<div class="easy-cat-body"><div class="easy-cat-inner">
+<div class="warn-box"><div class="warn-title">⚠ 重要提醒</div>AI 不是医生。它可以帮你了解健康知识，但不能诊断疾病。如果身体真的不舒服，一定要去医院。</div>
+<div class="easy-example"><div class="easy-q bad-q"><div class="q-label">❌ 太笼统</div>「血压高怎么办？」</div><div class="easy-q good-q"><div class="q-label">✅ 问得好</div>「我今年 62 岁，血压偏高（150/95），已经在吃医生开的降压药。平时饮食应该注意什么？适合做什么运动？」<br>→ 告诉 AI 你的年龄、具体情况和已经采取的措施。</div></div>
+<div class="easy-example"><div class="easy-q bad-q"><div class="q-label">❌ 模糊</div>「膝盖疼」</div><div class="easy-q good-q"><div class="q-label">✅ 具体</div>「右膝盖上下楼梯时疼，持续了大概两个月，没有受过伤。可能是什么原因？要不要去医院看？」</div></div>
+<div class="intro-block"><strong>核心技巧：</strong>说清楚年龄、症状是什么感觉、持续多久了、有没有看过医生。但最终决定去医院还是自己判断——AI 不能替你决定。</div>
+</div></div></div>
+
+<!-- Cat 3 -->
+<div class="easy-cat"><div class="easy-cat-header" onclick="this.parentElement.classList.toggle('open')"><div class="ec-left"><span class="ec-icon">📚</span><div><div class="ec-name">知识学习</div><div class="ec-sub">查资料、学新东西、理解概念</div></div></div><span class="ec-arrow">▾</span></div>
+<div class="easy-cat-body"><div class="easy-cat-inner">
+<p>AI 是一个随叫随到的「老师」。最重要的是学会<strong>追问</strong>。</p>
+<div class="step-box"><div class="sb-num">1</div><div class="sb-text"><strong>第一次问：</strong>「什么是碳中和？用简单的话解释。」</div></div>
+<div class="step-box"><div class="sb-num">2</div><div class="sb-text"><strong>没听懂就追问：</strong>「再简单一点，打个比方。」→ AI 会用更简单的话解释。</div></div>
+<div class="step-box"><div class="sb-num">3</div><div class="sb-text"><strong>想深入了解：</strong>「中国目前在碳中和方面做了什么？对我日常生活有什么影响？」</div></div>
+<div class="easy-example"><div class="easy-q bad-q"><div class="q-label">❌ 问一句就停</div>「什么是区块链？」<br>→ AI 给了一个定义。看不懂，算了。</div><div class="easy-q good-q"><div class="q-label">✅ 追问下去</div>「什么是区块链？」→ AI 回答 →「能用买菜的例子解释吗？」→ AI 用生活例子解释 → 终于懂了。</div></div>
+<div class="intro-block"><strong>核心技巧：</strong>没听懂就说「用更简单的话再说一遍」「举个例子」「打一个生活中的比方」。不要不好意思追问——AI 不会不耐烦。</div>
+</div></div></div>
+
+<!-- Cat 4 -->
+<div class="easy-cat"><div class="easy-cat-header" onclick="this.parentElement.classList.toggle('open')"><div class="ec-left"><span class="ec-icon">👨‍👩‍👧</span><div><div class="ec-name">子女教育</div><div class="ec-sub">辅导功课、沟通方法、教育建议</div></div></div><span class="ec-arrow">▾</span></div>
+<div class="easy-cat-body"><div class="easy-cat-inner">
+<div class="easy-example"><div class="easy-q bad-q"><div class="q-label">❌ 太笼统</div>「孩子沉迷手机怎么办？」<br>→ AI 会说一堆所有家长都听过的道理。</div><div class="easy-q good-q"><div class="q-label">✅ 说清楚情况</div>「我女儿今年 12 岁，初一，每天放学回家先玩 1-2 小时手机才写作业。跟她说过很多次，她会顶嘴。有什么具体的沟通方法？不要那种「多陪伴孩子」的空话。」</div></div>
+<div class="easy-example"><div class="easy-q bad-q"><div class="q-label">❌ 太笼统</div>「怎么帮孩子学英语？」</div><div class="easy-q good-q"><div class="q-label">✅ 说清楚</div>「孩子三年级，刚学英语半年，单词记不住，对英语有点抵触。有什么有趣的方法帮他？最好是不用额外买资料、在家就能做的。」</div></div>
+<div class="intro-block"><strong>核心技巧：</strong>说清楚孩子的年龄、具体表现、你试过什么方法（不管用）——AI 才能给有针对性的建议，而不是说空话。</div>
+</div></div></div>
+
+<!-- Cat 5 -->
+<div class="easy-cat"><div class="easy-cat-header" onclick="this.parentElement.classList.toggle('open')"><div class="ec-left"><span class="ec-icon">🎵</span><div><div class="ec-name">兴趣娱乐</div><div class="ec-sub">音乐、旅游、摄影、手工、广场舞</div></div></div><span class="ec-arrow">▾</span></div>
+<div class="easy-cat-body"><div class="easy-cat-inner">
+<div class="easy-example"><div class="easy-q bad-q"><div class="q-label">❌ 太模糊</div>「推荐几首歌」</div><div class="easy-q good-q"><div class="q-label">✅ 给偏好</div>「推荐 5 首适合跳广场舞的、节奏感强的中文歌。最好是最近两年流行的，不要太老的。」</div></div>
+<div class="easy-example"><div class="easy-q bad-q"><div class="q-label">❌ 太模糊</div>「附近有什么好玩的」</div><div class="easy-q good-q"><div class="q-label">✅ 给条件</div>「我在广州天河区，周末想带 70 岁的父母出去玩一天。不要太累的，最好有室内可以休息的地方。有什么推荐？」</div></div>
+<div class="intro-block"><strong>核心技巧：</strong>告诉 AI 你在哪个城市、和谁一起去、喜欢什么风格——它推荐的会更对你胃口。另外，<strong>试试语音输入</strong>：在 App 里长按麦克风直接说话，比打字方便多了。</div>
+</div></div></div>
+</div>
+
+<!-- ══ 进阶：怎么问得更深 ══ -->
+<div class="easy-section"><h2>想问题问得有深度一点？试试这几招</h2>
+<p>如果你以前工作需要写报告、做分析，或者就是喜欢把事情搞清楚——以下三个技巧能让 AI 的回答更有内容。</p>
+<div class="step-box"><div class="sb-num">1</div><div class="sb-text"><strong>加「为什么」：</strong>不只是问「是什么」，追问「为什么会这样？」<br><span class="small">例：「为什么今年夏天比往年更热？」而不是「今年夏天有多热？」</span></div></div>
+<div class="step-box"><div class="sb-num">2</div><div class="sb-text"><strong>加「举个例子」：</strong>让 AI 用具体场景解释抽象概念。<br><span class="small">例：「用一个小区的例子，解释什么是通货膨胀。」</span></div></div>
+<div class="step-box"><div class="sb-num">3</div><div class="sb-text"><strong>加「正反两方面说」：</strong>让 AI 不只看一面。<br><span class="small">例：「吃素食对中老年人有什么好处和坏处？两方面都说。」</span></div></div>
+<div class="step-box"><div class="sb-num">4</div><div class="sb-text"><strong>加「用 XXX 字以内说清楚」：</strong>控制回答长度，防止 AI 啰嗦。<br><span class="small">例：「用 200 字以内解释什么是 5G。」</span></div></div>
+<div class="step-box"><div class="sb-num">5</div><div class="sb-text"><strong>加「假设你是 XXX」：</strong>让 AI 从特定角度回答。<br><span class="small">例：「假设你是一位有 20 年经验的中医，怎么看待冬天泡脚这个习惯？」</span></div></div>
+</div>
+
+<!-- ══ 重要提醒 ══ -->
+<div class="easy-section"><h2>三条重要提醒</h2>
+<div class="card-grid card-grid-3">
+<div class="card card-sm"><span class="card-title">🔐 保护隐私</span><p class="small">不要告诉 AI 你的身份证号、银行卡号、家庭地址、手机验证码。把它当成一个公共场合遇到的热心人——可以聊天，但不能透露私密信息。</p></div>
+<div class="card card-sm"><span class="card-title">🧠 保持判断</span><p class="small">AI 说的不一定全对。特别是关于钱、健康和法律的事，要多问一句「这个说法有根据吗？」，或者自己再查一下。</p></div>
+<div class="card card-sm"><span class="card-title">🔄 多试几次</span><p class="small">同一个问题，换一种问法，AI 的回答可能完全不同。如果第一次回答不满意，不要放弃——换个角度再问一次。</p></div>
+</div>
+</div>
+
+<!-- ══ 速查卡 ══ -->
+<div class="cheat-sheet">
+<h3>📋 一张图总结</h3>
+<p style="text-align:center;margin-bottom:1.5rem">把这张图截图保存，每次问 AI 前看一眼。</p>
+<div class="flow-h"><div class="flow-step"><span class="step-num">1</span><div class="step-label">说清楚情况</div><div class="step-desc">谁、什么事、什么背景</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">2</span><div class="step-label">说清楚你要什么</div><div class="step-desc">解释？建议？方案？</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">3</span><div class="step-label">不满意就追问</div><div class="step-desc">「简单点」「举个例子」</div></div><div class="flow-arrow">→</div><div class="flow-step"><span class="step-num">4</span><div class="step-label">保持判断</div><div class="step-desc">AI 说的不一定全对</div></div></div>
+<table style="margin-top:1.5rem"><tr><th>场景</th><th>这样问更好</th></tr><tr><td>生活</td><td>「我冰箱里有 X 和 Y，推荐一道不放辣椒的家常菜」</td></tr><tr><td>健康</td><td>「我 X 岁，[症状]，持续了 [多久]。平时要注意什么？」</td></tr><tr><td>学习</td><td>「用最简单的话解释 XX。打个生活中的比方。」</td></tr><tr><td>教育</td><td>「孩子 [年龄]，[具体表现]，试过 [方法] 不管用。有什么建议？」</td></tr><tr><td>娱乐</td><td>「推荐 5 首 [风格] 的歌，[年代] 的。我在 [城市]，适合带 [人] 去的地方。」</td></tr></table>
+</div>
+</div>
+
+</main></div>
+
+<!-- ═══════════ ALL SCRIPTS ═══════════ -->
+<script>
+(function(){
+'use strict';
+var PROF_DATA=[
+{id:1,name:'程序员 / 开发者',keywords:'编程 开发 工程师 前端 后端 全栈 架构 DevOps 测试 代码 软件 程序员 developer',profile:'代码是日常语言，AI = 结对编程伙伴。79% 的开发者使用 AI 工具。',badge:'#1 AI 使用频率最高',intro:'写代码到了一定年限就会意识到：瓶颈不在语法层，而在设计层——模块边界怎么划、技术债务什么时候还、过度设计和设计不足之间的那条线在哪。AI 在这些问题上能给的，不是答案，而是结构化的 trade-off 分析。关键不是问「这段代码怎么写」，而是把系统约束一起喂给它——QPS、数据量级、可用性要求——让它帮你看你一个人想不到的盲区。日常可以建立一个技术决策记录库：每次让 AI 分析一个架构取舍，把它的推理过程和你的最终判断一起存档，半年后会是你自己的架构知识图谱。',scenes:[{title:'代码审查',desc:'安全、性能、可读性三维度评分。',prompt:'你是一位资深代码审查员。请审查以下代码。\n\n从三个维度评分（1-5）：\n1. 安全——是否存在注入、越权、敏感信息泄露？\n2. 性能——不必要的循环、重复计算、内存泄漏？\n3. 可读性——命名清晰？函数单一职责？\n\n先列出问题（标注严重程度），再给出重构建议。',tip:'最容易填错：忘了给代码上下文。不给上下文，AI 只能做语法级审查，做不了业务逻辑判断。'},{title:'Bug 调试',desc:'系统排查，先分析根因再给方案。',prompt:'以下代码出现了 [描述错误现象]。\n\n请按以下步骤排查：\n1. 分析可能的根因（3 个最可能的原因，排序）\n2. 对每个原因给出验证方法\n3. 对最可能的原因给出修复方案\n4. 补充防御性编程建议',tip:'AI 最容易跑偏：直接跳到修复方案，跳过根因分析。加一句「不直接给答案，先推理过程」能大幅提高质量。'},{title:'架构设计',desc:'从需求出发设计系统架构。',prompt:'设计 [系统名] 的系统架构。\n\n约束：QPS、数据量级、可用性、技术栈。\n输出：架构描述+模块职责+数据流+技术取舍+瓶颈。\n不 过度设计——只设计当前需要的复杂度。',tip:'最大陷阱：让 AI 自由发挥架构。必须给约束条件，否则AI会给「教科书式」完美架构——实际可能过度设计。'},{title:'技术文档',desc:'把代码逻辑翻译为人能读懂的文档。',prompt:'为以下 API/模块写技术文档。目标读者：第三方开发者。\n结构：概述→快速开始→API参考→常见场景→注意事项。\n语言：精确但不说教。用示例说明，不用论文腔。',tip:'AI 默认倾向写「教科书」——太啰嗦。加上「用示例说明，不用论文腔」，输出会实用得多。'}],mistakes:[{bad:'直接用 AI 生成生产代码不审查',fix:'至少过一次人工 review，关注边界 case 和安全'},{bad:'问「这段代码对吗」不提供上下文',fix:'加上「这段代码在[系统]中负责[功能]，预期行为是[X]，但实际出现了[Y]」'},{bad:'接受 AI 架构建议不质疑',fix:'追问「如果 QPS 扩大 10 倍，瓶颈在哪？」'}],quick:[{text:'调试三步法：描述现象+错误日志+预期行为。',model:'Claude 代码推理最稳定；GPT-4 代码生成更快。'}]},
+{id:2,name:'编辑与文案策划',keywords:'编辑 文案 写作 内容 记者 出版 校对 新媒体 策划 宣传 主编 文字 采编 编辑部 脚本 旁白 软文 杂志 生活 方式 生活方式 公众号 小红书 自媒体 深度 选题 排版 审稿 改稿 定稿 采访 视频 短视频 编导 撰稿 社交媒体',profile:'写作是 ChatGPT 最高频用例（42%）。编辑+文案策划双帽，底层能力：把碎片信息转化为有观点、有结构、有审美的文本。',badge:'写作=ChatGPT #1 用例',intro:'AI 生成的初稿问题在哪，一眼就能认出来——「递进」是假的，「平均正确」是真的，「AI 腔」逃不过直觉。真正需要突破的不是单次 Prompt 写得更好，而是建立一套可复用的内容生产系统。核心动作：把风格指纹——认可的文字、禁用词表、修改案例——沉淀为固定文档，每次开新对话第一步让 AI 先读它。更深度的用法：不要让 AI 只负责「写」，让它做审稿前的第一道质检——检查结构是否递进、信息密度是否足够、品牌信息是否生硬。它在这方面的表现比「写」更稳定。',scenes:[{title:'选题评估',desc:'四维评分，判断选题是否成立。',prompt:'请从四个维度评估选题（1-5）：\n1. 传播价值——读者为什么现在需要看？\n2. 独特性——同类选题被写过多少？\n3. 可执行性——资料是否支撑？\n4. 品牌匹配——是否符合发布方调性？\n\n≥16优先/12-15调整后推进/≤11暂缓',tip:'做了8年编辑最大的教训：AI给你的选题打18分，往往是因为你的问题暗示了「这是好选题」。用最中性语气重问一次——分数通常掉2-3分。'},{title:'深度文章写作',desc:'场景切入→递进分论点→明确落点。',prompt:'围绕[主题]撰写深度文章。\n开头：从具体场景/人物切入。\n中段：2-3 个有递进关系的分论点。\n结尾：有明确落点，不用「既有机遇也有挑战」。\n禁用：「首先其次」「重新定义」「极致体验」「赋能」。',tip:'编辑最容易漏掉的检查：AI写的「递进」往往是假的——三个段落独立，用「而且」「更重要的是」假装在推进。审稿时把每段最后一句和下一段第一句连起来读，逻辑断了就是假递进。'},{title:'商业软文',desc:'品牌信息自然嵌入叙事，不堆砌形容词。',prompt:'将品牌资料改写成商业软文。\n开头从具体场景切入，不自我介绍。产品信息自然嵌入。用材质、画面、使用感受制造质感。重点推 1-2 个卖点，有编辑判断。禁用「顶级」「殿堂级」「无可挑剔」。',tip:'干了这么多年，最有用的规则就一条：「每200字最多出现1次产品名」。违反这条，读者3秒内就知道是广告。好的软文不劝人买——它让读者自己想买。AI做不到后者，你得自己改结尾。'},{title:'社交媒体内容',desc:'多平台社媒：小红书/公众号/微博。',prompt:'为[产品/主题]创作社交媒体内容。分别输出适配平台的内容：\n【小红书】200-300字，短句+emoji节奏，个人视角+审慎补刀。\n【公众号】800-1200字，有观点有结构，深度阅读。\n【微博/短视频】100字以内，一个记忆点。\n每个平台标注：该平台用户最容易划走的原因？',tip:'跨平台发内容最大的坑：把公众号文章缩成300字当小红书发。读者状态完全不同——公众号是坐着看，小红书是躺着刷。先问自己「读者在这个平台上是什么状态」，再写。'}],mistakes:[{bad:'一次性要求终稿',fix:'正确流程：选题判断→资料提炼→提纲→初稿→审稿→人工定稿'},{bad:'不提供风格示例',fix:'给 AI 3段你认可的文字+3段「像 AI 写的」文字，对比分析'},{bad:'不区分事实和创意',fix:'明确标注：哪些是品牌提供的事实，哪些是 AI 的创意补充'},{bad:'接受第一个版本就收',fix:'至少迭代 3 轮：发散→聚焦→打磨语言'},{bad:'忽略事实核查',fix:'政策宣传类内容，每个数字、日期、人名都需人工核对原文'}],quick:[{text:'写好 Prompt 的秘诀：把它当成给 AI 的编辑部工作单。',model:'GPT-4 创意发散更快，Claude 深度写作更稳。中文内容优先 DeepSeek。'}]},
+{id:3,name:'市场营销人员',keywords:'营销 市场 品牌 推广 广告 SEO 增长 投放 运营 campaign 策划 公关 媒介 社媒',profile:'AI 使用率一年翻倍，86% 的营销人会在发布前编辑 AI 生成的内容。',badge:'AI 使用率一年翻倍',intro:'做营销久了会发现一个规律：AI 在分析竞品时，最有价值的不是它「看到了什么」，而是追问它「竞品刻意回避了什么」——那个空白地带才是机会。把 AI 从创意产出机升级为策略压力测试器：每做完一个 Campaign，把实际数据喂给 AI 做复盘，对比预期和实际，提炼可复用的判断规则。每次 AI 给出数据洞察，习惯追问一句「如果结论反过来，有没有数据也能支持？」——对抗 Sycophancy 的具体动作。',scenes:[{title:'竞品分析',desc:'系统化分析竞品内容策略。',prompt:'分析竞品内容策略。五个维度：选题策略、内容结构、信息密度、评论区反馈、差异化机会（3个方向）。输出表格+简要分析。',tip:'AI 最容易漏掉「他们没做什么」——这往往比「做了什么」更有策略价值。'},{title:'Campaign 策划',desc:'从目标反推内容和执行方案。',prompt:'策划一个[目标]的 Campaign。\n结构：核心主张→受众细分→内容矩阵→时间节点→评估指标→风险预案。',tip:'AI 倾向给「大而全」的方案。加上预算和人力约束，输出会更务实。'},{title:'文案 A/B 测试',desc:'生成多版本文案，预设测试判据。',prompt:'为 [产品/活动] 生成 5 个版本的推广文案。\n\n要求：\n- 版本之间在信息重点或语气上有明确差异\n- 每个版本标注：适合的投放渠道 / 预期点击率排序 / 可能的翻车风险\n- 标注建议的 A/B 测试维度（如：理性 vs 感性 / 长 vs 短 / 有数据 vs 纯主张）',tip:'最常被忽略的：给 AI 你的品牌禁用词表。否则 AI 可能写出竞品拉踩或不符合品牌调性的文案。'},{title:'用户洞察提炼',desc:'从评论、问卷、访谈中提炼可执行的洞察。',prompt:'以下是 [数量] 条用户反馈。请：\n1. 按主题分类（5-8 类），标注频次\n2. 提取最有代表性的正面和负面原文（各 3-5 条）\n3. 总结用户最关心的 3 个痛点和 3 个亮点\n4. 基于以上，给出 3 个内容方向建议\n\n输出表格。区分「用户原话」和「你的概括」。',tip:'AI 可能「发现」数据里不存在的关系。重要的洞察需要回到原始数据中验证。'}],mistakes:[{bad:'不区分渠道调性',fix:'每个渠道单独写 Prompt，明确该渠道的内容逻辑'},{bad:'过度依赖 AI 数据解读',fix:'AI 给出的「趋势」需要你去数据里验证'},{bad:'忽视品牌安全',fix:'让 AI 写的文案出现竞品拉踩或不恰当比喻——每次写文案前先贴品牌安全规范'}],quick:[{text:'给 AI 品牌调性关键词+禁用词表，比「写得高级一点」有效 10 倍。',model:'GPT-4 营销文案速度更快，Claude 分析深度更好。'},{text:'「分析这篇内容的策略，不要只描述它说了什么」——最常用的分析 Prompt。',model:'GPT-4 在营销文案上速度更快，Claude 在分析深度上更好。'}]},
+{id:4,name:'数据分析师',keywords:'数据 分析 统计 BI 商业智能 数据科学 数分 建模 SQL Python R 报表 可视化',profile:'中高薪知识工作核心岗位。AI=SQL加速器+代码助手+解读伙伴。',badge:'高 AI 暴露职业',intro:'AI 对数据分析最大的隐藏价值不在「写代码更快」，而在「帮你问对问题」。接到需求时先不要让 AI 写 SQL——先让它拆解需求背后的真实问题。「业务方说想看转化率下降的原因」和「业务方真正担心的可能是渠道投放 ROI 在变差」——是两个完全不同的问题。AI 在假设发散上比你强，因为它没有行业惯性。更深度的用法：建立分析质量 checklist，每次交付前让 AI 跑一遍——检查因果方向、样本代表性、替代解释。',scenes:[{title:'数据质量检查',desc:'缺失值、异常值、重复、格式错误。',prompt:'检查数据质量问题。逐一排查：缺失值、异常值、重复记录、类型不一致、逻辑矛盾。输出：问题列表+清洗建议+对分析的影响。',tip:'AI 默认数据是干净的。永远在分析前先跑一遍质量检查。'},{title:'自然语言生成 SQL',desc:'用自然语言描述需求，生成 SQL。',prompt:'数据表：[表名及字段]\n需求：[自然语言描述]\n输出：SQL+逻辑解释+性能优化建议+预期输出示例。',tip:'AI 生成的 SQL 语法通常正确，但业务逻辑可能不匹配。检查 WHERE 条件。'},{title:'分析报告撰写',desc:'面向不同受众写分析报告。',prompt:'基于以下数据洞察，写一份面向 [高管/产品/运营] 的分析报告。\n\n报告结构：\n1. 核心发现（3 句话，先结论）\n2. 关键数据（4-6 个指标，配一句话解读）\n3. 趋势与异常（有什么值得注意的变化？）\n4. 建议（按优先级排序，每条建议有量化预期）\n5. 附录（方法论、数据口径、局限性）\n\n语言：[根据受众调整]。不用术语堆砌。',tip:'面向高管时加一句「每段先给结论再给数据」，面向产品时加「标注可执行的动作项」。'},{title:'可视化与数据叙事',desc:'为数据选择合适的图表形式和叙事逻辑。',prompt:'基于以下数据，推荐 3 种可视化方案。\n\n对每种方案说明：\n1. 适合的图表类型和理由\n2. 这个图表能突出什么洞察\n3. 可能被误读的地方\n4. 适合的受众（高管/分析师/公众）\n\n最后推荐最佳方案，说明理由。',tip:'AI 推荐的图表类型可能不适合你的数据分布。永远先自己画一个快速草图验证。'}],mistakes:[{bad:'不检查 AI 生成的数据',fix:'AI 可能「发明」看起来合理的数字。所有数据从原始来源核实。'},{bad:'跳过数据质量检查直接分析',fix:'GIGO——永远在分析前跑质量检查'}],quick:[{text:'永远在分析前加：区分「数据事实」和「你的推断」。',model:'Claude 数据解读更谨慎，GPT-4 代码生成更快。'}]},
+{id:5,name:'教师 / 教育工作者',keywords:'教师 老师 教授 教育 培训 讲师 教研 教务 班主任 学校 课程 教学 学生 家长',profile:'83% 的 K-12 教师使用 AI，使用率一年翻倍。',badge:'教师 AI 使用率一年翻倍',intro:'真正难的不是「讲清楚一个知识点」，而是「判断一个学生为什么没听懂」。AI 能帮的不是替代判断，而是提供结构化分析框架——把学生的错误回答喂给 AI，分析可能的认知障碍，再用自己的经验判断哪个解释对。更深度的用法：把同一个学生不同时期的作业和评语纵向对比，让 AI 做成长轨迹分析——这比单次评语更有洞察价值。',scenes:[{title:'教案设计',desc:'根据课程目标和学生水平设计教案。',prompt:'设计一节[时长]的[学科][年级]教案。\n结构：导入→新知讲授→练习/活动→总结反馈→课后延伸。\n标注哪些环节适合不同水平的学生。',tip:'最关键的参数是学生水平——「初二学生」不如「能解一元一次方程，但对不等式模糊」有效。'},{title:'习题生成',desc:'分层练习题，含答案和解析。',prompt:'为[知识点]生成分层练习题。基础层5题→进阶层3题→挑战层2题。每道题含：题干、答案、解题思路、常见错误预判。',tip:'AI 可能出超纲题。加「标注每道题涉及的知识点，方便我检查是否超纲」。'},{title:'学生反馈评语',desc:'生成个性化、有建设性的学生反馈。',prompt:'为 [学生类型] 写一段学期评语。\n\n学生特点：[ ]\n需反馈的方面：[ ]\n\n要求：\n- 先肯定具体的进步（不是「你很棒」），再指出可提升的地方\n- 给出可执行的建议（不是「再努力一点」）\n- 语气：[鼓励型 / 严肃型 / 温和型]\n- 字数：80-120 字\n\n避免：「该生」「有待提高」等模板化表述。',tip:'AI 写的评语「太完美」——加一句「保留一个不完美的具体细节」，读起来更像人写的。'},{title:'苏格拉底式提问',desc:'用提问引导学生自己找到答案。',prompt:'学生问了这样一个问题：[ ]\n\n请不要直接给答案。用苏格拉底式提问法引导学生：\n1. 先确认学生目前的理解——「你是怎么想的？」\n2. 提出 3-4 个递进式追问\n3. 每个问题后标注：如果学生回答 A，下一步问什么；如果回答 B，下一步问什么\n4. 最终引导学生自己总结答案',tip:'如果学生给了一个出乎意料的回答，不要急着纠正——追问「你为什么这么想？」往往能发现真正的认知障碍所在。'}],mistakes:[{bad:'让 AI 直接生成考卷不检查',fix:'至少人工抽查 30% 的题目'},{bad:'用 AI 评语直接发',fix:'AI 评语太完美，加一个具体的不完美细节'},{bad:'不给学生水平分层',fix:'一套 prompt 对所有学生都不合适——按水平写 3 个版本'}],quick:[{text:'给 AI 学生具体水平比给年级有效 10 倍。',model:'DeepSeek 中文教学内容表现优秀。'}]},
+{id:6,name:'产品经理',keywords:'产品 PM 产品经理 需求 用户故事 backlog 路线图',profile:'AI 渗透全流程：PRD撰写、需求拆解、竞品分析、stakeholder沟通。',badge:'知识工作 AI 化标杆',intro:'AI 生成的 PRD 最大问题是「把所有功能都写进去，但不说哪个先做」。产品做久了会发现最难的不是决定做什么，而是决定不做什么、以及为什么是这个顺序。AI 能帮你的是：给每个需求一个评估框架（用户价值 × 实现成本 × 战略匹配 × 风险），看清 trade-off 全貌，但它不能替你选。更深度的习惯：每次做决策后记录判断依据和 AI 给的替代方案，三个月后回看，你会清楚看到自己的判断模式。',scenes:[{title:'PRD 撰写',desc:'从一句话需求生成结构化 PRD。',prompt:'撰写 PRD。\n结构：背景与问题→目标与非目标→用户故事→功能详述→验收标准→成功指标→依赖与风险。\n这一版明确不做什么。',tip:'最关键：「这一版明确不做什么」——没有这一句，AI 会把所有功能都写进去。'},{title:'用户故事拆解',desc:'把 Epic 拆解为可独立交付的 User Story。',prompt:'将以下 Epic 拆解为 User Story。\n\nEpic：[ ]\n\n要求：\n- 每个 Story 独立可交付、可测试\n- 标注优先级（P0 / P1 / P2）和依赖关系\n- 标注最小可验证的假设——发布后验证什么？\n- 对技术方案不做假设，只描述用户视角的需求',tip:'AI 倾向于拆出太多 Story。加「第一版只拆核心流程，边缘 case 放在 P2」可以有效控制范围。'},{title:'竞品功能对比',desc:'系统化对比竞品功能，找出差异化空间。',prompt:'对比以下竞品在 [功能模块] 上的实现。\n\n从五个维度：\n1. 功能覆盖（他们做了什么？没做什么？）\n2. 用户体验（操作路径、信息架构、异常处理）\n3. 技术限制（可能的原因导致的取舍）\n4. 用户反馈（从评论区 / 评分中提取关键信号）\n5. 我们的机会（3 个可能的切入点）\n\n输出表格 + 每个维度的判断依据。',tip:'最有价值的洞察往往在「他们没做什么」——这比「他们做了什么」更能揭示竞品的战略边界。'},{title:'Stakeholder 沟通摘要',desc:'把复杂讨论提炼为清晰的行动项。',prompt:'以下是 [会议/讨论] 记录。请提炼：\n\n1. 关键决策（已确定的）\n2. 待决策事项（标注决策人和截止时间）\n3. 行动项（谁做什么，什么时候完成）\n4. 风险与阻塞点\n5. 下次沟通前需要准备的材料\n\n格式：每项不超过 2 行。先给结论，再给上下文。',tip:'最容易漏掉的是「待决策事项」——AI 倾向于把所有讨论内容当成已确定。明确要求它区分「已确定」和「待定」。'}],mistakes:[{bad:'PRD 中混合需求和技术实现',fix:'PM 聚焦用户视角的需求，技术实现留给工程师判断'}],quick:[{text:'「这个需求，明确不做什么」——比「做什么」更能定义范围。',model:'Claude 在 PRD 结构化输出上更一致。'}]},
+{id:7,name:'科研人员 / 学者',keywords:'科研 研究 学术 学者 博士 实验室 论文 文献 实验 教授 研究生',profile:'学术写作+数据分析+文献管理，AI 深度渗透三大场景。',badge:'STEM+写作双重 AI 暴露',intro:'最难的不是找到一个答案，而是问对一个好问题。AI 的独特价值在于可以模拟不同学派视角审视研究假设——「如果行为经济学家看到这个假设会质疑什么？」——这种跨学科碰撞在日常学术环境里不容易得到。更深度的用法：把研究假设和初步数据一起给 AI，让它列出「这个假设如果错误，可能的原因有哪些，按可能性排序」——帮你提前看到审稿人可能发现的漏洞。',scenes:[{title:'文献综述框架',desc:'梳理研究脉络，识别研究空白。',prompt:'围绕[研究问题]建立文献综述框架。\n输出：核心概念→研究脉络→主要流派→共识与分歧→研究空白→关键文献。\n区分「已有共识」和「你的推断」。不确定的标「待核实」。',tip:'AI 最危险的行为：编造不存在的参考文献。永远加「不确定的来源标注待核实」并自己逐条核实。'},{title:'实验设计建议',desc:'审阅实验设计，预判可能的漏洞。',prompt:'审阅以下实验设计，从五个角度提出问题和建议：\n\n1. 内部效度 —— 因果关系成立吗？有混淆变量吗？\n2. 外部效度 —— 结论能推广到什么范围？\n3. 统计效力 —— 样本量是否足够？\n4. 可复现性 —— 别人能重复这个实验吗？\n5. 伦理考量 —— 有没有需要注意的问题？\n\n逐条标注风险等级（高 / 中 / 低）。不要直接说不对——解释为什么可能有问题。',tip:'AI 在统计效力评估上容易犯错——可能高估或低估所需样本量。关键数字需要你用 G*Power 或 R 重新算。'},{title:'论文润色',desc:'提升学术写作的清晰度和严谨性。',prompt:'润色以下学术文本。\n\n要求：\n- 提升清晰度（长句拆短、模糊表述精确化）\n- 保持学术严谨性（不弱化论点的强度）\n- 检查逻辑衔接（段落之间的过渡是否顺畅）\n- 不改动专业术语和数据\n- 标注你做的修改类型（清晰度 / 逻辑 / 语法），我可以选择接受哪些\n\n不要重写全文。给出修改建议让我确认。',tip:'AI 润色时可能悄悄弱化你的核心论点——把「我们证明了」改成「我们发现了证据支持」。润色后对比原文，确保论点强度没有被稀释。'},{title:'审稿意见回复',desc:'将审稿意见拆解为可逐条回复的行动项。',prompt:'以下是审稿人意见。请帮我拆解和规划回复策略：\n\n1. 将每条意见分类：\n   - 可以直接修改的（标注修改方案）\n   - 需要补充实验 / 数据的（标注工作量预估）\n   - 需要解释 / 辩护的（标注回复策略）\n   - 超出范围的（标注如何礼貌地拒绝）\n2. 建议回复顺序（优先处理哪些？）\n3. 对每条意见草拟回复要点',tip:'回审稿意见时最大的陷阱是过度防御。让 AI 先帮你「翻译」审稿人的真实关切——有时候审稿人说「样本量不够」实际意思是「你的结论太强了，需要弱化措辞」。'}],mistakes:[{bad:'让 AI 写引用',fix:'AI 会编造不存在的文献。所有引用自己核实。'},{bad:'把 AI 当成领域专家',fix:'AI 的知识有截止日期，跟不上最新研究。关键判断自己来'}],quick:[{text:'「梳理 XX 领域研究脉络，区分共识和争议」——文献综述第一步。',model:'Claude 学术写作更谨慎，但引用仍需自己核实。'},{text:'永远在涉及文献时加一句：不确定的来源标注「待核实」。',model:'Claude 在学术写作上更谨慎，不容易编造。但引用仍需自己核实。'}]},
+{id:8,name:'律师 / 法务',keywords:'律师 法务 法律 合规 合同 诉讼 法 仲裁 知识产权',profile:'合同审查、法规检索、案例摘要、风险评估四大场景。AI≠法律建议。',badge:'法律 AI 应用快速增长',intro:'真正危险的合同条款往往不是「明显不合理」的，而是「措辞温和但隐藏了不对等义务」的。AI 不会被措辞迷惑——可以专门让它扫描那些「看起来写得很好但实际对己方不利」的表述。行业特有的风险条款 AI 可能漏掉，需要在 Prompt 里明确指定行业背景和常见纠纷类型。',scenes:[{title:'合同条款审查',desc:'识别风险条款和模糊表述。',prompt:'审查合同条款。逐一检查：权利义务对等、模糊表述、违约责任、管辖条款、缺失条款。\n每个风险点：位置+等级+修改建议+谈判策略。\n此为辅助分析，不构成法律意见。',tip:'AI 可能漏掉行业特有风险条款。加「基于[行业]常见纠纷，检查是否有缺失的保护性条款」。'},{title:'法规检索与摘要',desc:'快速了解某领域的法规框架。',prompt:'请梳理 [领域/行业] 的核心法规框架。\n\n输出：\n1. 核心法律法规清单（按效力层级排序）\n2. 每部的适用范围和关键条款（不超过 3 条）\n3. 近期重要修订或新规（标注生效日期）\n4. 实践中常见的合规风险点\n5. 尚存争议或正在立法中的议题\n\n标注信息来源。不确定的标「待核实」。这不是法律意见。',tip:'AI 可能引用已废止的法规。要求它标注每条法规的生效日期和最新修订日期，方便你交叉核实。'},{title:'案例摘要',desc:'快速提炼判例的关键要素。',prompt:'请对以下案例做结构化摘要。\n\n摘要结构：\n1. 案件基本信息（法院、案号、判决日期）\n2. 争议焦点（原告主张 vs 被告抗辩）\n3. 法院认定（关键事实认定 + 法律适用）\n4. 判决结果\n5. 裁判要旨（对类似案件的指导意义）\n6. 值得注意的特别论述（如有）\n\n区分「法院认定的事实」和「你的概括」。',tip:'AI 在摘要中可能混淆「法院认定的事实」和「一方的陈述」。仔细核对，这两者在法律上有本质区别。'},{title:'法律文书起草',desc:'起草标准化法律文书的初稿。',prompt:'请起草一份 [文书类型，如律师函/法律意见书/诉讼文书]。\n\n案件基本情况：[ ]\n需要包含的核心内容：[ ]\n格式要求：[ ]\n语气：[正式 / 严肃 / 协商性]\n\n要求：\n- 法律引用需标注条款编号，我来核实内容\n- 涉及金额/日期/当事人信息的用 [ ] 占位\n- 争议性表述标注「建议确认」\n\n这不是最终法律文书，需经执业律师审核。',tip:'起草后让 AI 扮演「对方律师」角色来审阅这份文书——找出最可能被攻击的薄弱点。这比让你自己的同事审更有价值，因为 AI 不会顾及你的面子。'}],mistakes:[{bad:'把 AI 输出当成法律意见',fix:'AI 的合同审查是辅助工具，最终判断必须由执业律师完成。'},{bad:'不核实 AI 引用的法条',fix:'AI 可能引用已废止或不存在的规定'},{bad:'上传客户机密到公共 AI',fix:'使用企业版或本地部署 AI 处理敏感文件'}],quick:[{text:'「审查这份合同，指出对[我方]不利的条款」——最常用 Prompt。',model:'上传敏感文件前，确认使用的是企业版或本地部署 AI，非公共版本。'},{text:'永远在涉及法律判断时声明：AI 输出的不是法律意见。',model:'上传敏感文件前确认使用的是企业版或本地部署 AI。'}]},
+{id:9,name:'设计师',keywords:'设计 UI UX 视觉 平面 创意 交互 界面 产品设计 品牌设计',profile:'AI=创意发散跳板+设计文档加速器+风格分析辅助工具。',badge:'视觉+文档双场景',intro:'做了多年设计，最难的不是「做出好看的方案」，而是「解释为什么这个方案是对的」。AI 的独特价值：它可以把直觉性的设计判断翻译成可沟通的结构化语言——「这个版式之所以有效，是因为视觉重心、信息层级和留白比例三点同时成立」——让设计决策更容易获得非设计 stakeholder 的认可。更深度的用法：项目结束后把设计稿和需求文档一起给 AI 做复盘——哪些决策直接回应了需求？哪些是个人偏好的加戏？',scenes:[{title:'设计 Brief 撰写',desc:'把模糊需求转化为清晰 Brief。',prompt:'将需求转化为设计 Brief。\n结构：项目目标→用户画像→调性关键词→功能vs情感需求→参考方向→约束条件→成功标准。',tip:'最关键：「描述参考方向的感觉，不指定具体作品」——否则 AI 会直接模仿某个知名设计。'},{title:'风格分析与提取',desc:'分析现有设计，提取可执行的风格规则。',prompt:'分析以下设计 / 视觉参考的风格特征。\n\n从以下维度展开：\n1. 色彩系统（主色 / 辅色 / 比例 / 情绪）\n2. 字体层级（字体选择 / 字号关系 / 字重使用）\n3. 留白与密度（信息密度如何？呼吸感从哪来？）\n4. 网格与构图（有没有隐藏的结构逻辑？）\n5. 材质与细节（什么细节制造了高级感？）\n\n最后：5 个关键词总结 + 3 个可迁移到你的项目中的具体手法。',tip:'AI 的风格分析偏「描述」而非「拆解」。加一句「每个手法说明：如果要复现，第一步做什么？」会得到更可执行的建议。'},{title:'设计系统文档',desc:'为组件和设计决策写文档。',prompt:'为 [组件/设计元素] 写设计系统文档。\n\n包含：\n1. 名称与用途（这个组件解决什么问题？）\n2. 变体与状态（default / hover / active / disabled / error）\n3. 使用规则（什么时候用？什么时候不用？）\n4. 尺寸与间距规范\n5. 可访问性要求（对比度 / 焦点状态 / 屏幕阅读器）\n6. 示例（正确用法 vs 错误用法）',tip:'写好设计系统文档后，让 AI 扮演「新入职设计师」——用这份文档来做一个任务。如果 AI 能做到不出错，说明文档是清晰的。'},{title:'图像 Prompt 生成',desc:'用文本 AI 帮你写图像 Prompt。',prompt:'我想生成一张 [用途/场景] 的图。\n\n风格方向：[如：极简 / 克制 / 大面积留白 / 暖灰调 / 金属质感]\n构图偏好：[如：俯拍 / 平视 / 特写]\n需要包含的元素：[ ]\n需要避免的元素：[ ]\n参考感觉：[描述氛围和情绪，不指定具体作品]\n\n请帮我写一个英文图像生成 prompt，包含构图、光线、色彩和氛围描述。',tip:'先让文本 AI 写图 Prompt，再给图像生成工具。注意分清楚：Midjourney 做风格探索，GPT-4 写设计文档——各取所长。'}],mistakes:[{bad:'直接把 AI 生成的图当终稿',fix:'AI 图像常有细节错误。提案可用，终稿需人工精修。'},{bad:'用 AI 替代设计思考',fix:'AI 擅长发散，不擅长做选择判断——最终决策仍是你'},{bad:'不检查版权',fix:'AI 生成图像的版权归属仍在灰色地带'}],quick:[{text:'「分析它为什么有效」——比「好不好看」更有价值。',model:'Midjourney 做风格探索，GPT-4 写设计文档。'}]},
+{id:10,name:'创业者 / 中小企业主',keywords:'创业 创始人 老板 中小企业 CEO 个体户 自由职业 开店 工作室 主理人',profile:'一人多岗，AI=最高杠杆的效率工具。',badge:'AI=你最好的第一个「员工」',intro:'创业者最稀缺的资源是「外部视角」——团队顺着说，朋友不好意思泼冷水。AI 的独特价值：你可以命令它对冲你的乐观——「假设你是这个项目的投资人，列出最担心的 5 个风险点，按致命程度排序」——这种强制性的批判视角不容易从真实人际关系中获得。更深度的习惯：每次重要判断前让 AI 列出支持和反对的论点各 5 条，做决策后再回头对照。长期看，是决策能力的复利增长。',scenes:[{title:'商业计划书',desc:'从想法到结构化 BP。',prompt:'将创业想法发展成商业计划书框架。\n结构：问题与机会→解决方案→目标市场→商业模式→竞争格局→核心指标→下一步。\n每个部分先写要点，这是讨论用的草稿。',tip:'AI 的乐观倾向让所有数字「看起来合理」。BP 里所有数字都需要你自己验证。'},{title:'投资人 Pitch',desc:'把 BP 压缩成 3 分钟的 Pitch。',prompt:'将以下商业计划压缩成 3 分钟的 Pitch。\n\n结构：\n1. Hook（第一句话抓住注意力，15 秒）\n2. Problem（用户痛点，用 1 个具体故事，30 秒）\n3. Solution（你怎么解决，45 秒）\n4. Traction（你有什么证据证明这有效？30 秒）\n5. Ask（你需要什么？钱 / 人 / 资源？30 秒）\n6. 预期投资人会问的 5 个问题 + 回答要点',tip:'最好的 Pitch 测试：把稿子给 AI，然后问它「如果你是投资人，最让你怀疑的是哪一点？」——这比让朋友给反馈更诚实。'},{title:'流程 SOP 生成',desc:'把重复性工作沉淀为标准操作流程。',prompt:'帮我把 [工作内容] 写成一个 SOP。\n\nSOP 结构：\n1. 目的（为什么要做这件事？不做会怎样？）\n2. 触发条件（什么时候启动这个流程？）\n3. 步骤（每步一个动作，标注：负责人 / 输入 / 输出 / 预计时间）\n4. 检查点（每步完成后怎么验证？）\n5. 常见问题（最容易卡住的 3 个环节 + 解决方案）\n\n语言：像给一个刚入职的新同事交代工作，清晰但不说教。',tip:'最好的验证方法：把 SOP 给一个完全不了解这个流程的人看，让他们照着做一遍。哪里卡住了，就让 AI 修改哪里。'}],mistakes:[{bad:'让 AI 写 BP 直接发给投资人',fix:'AI 乐观倾向让数字「合理」。所有数据人工核实后再用。'},{bad:'用 AI 替代客户关系',fix:'敏感沟通（投诉、涨价、解约）仍需人的判断和温度'}],quick:[{text:'「如果你是投资人，这个 Pitch 最让你怀疑的是哪一点？」——最有用的提问。'}]}];
+var EDITOR_CASE={title:'完整案例：腕表品牌新品上市——从选题到定稿的 7 步 Prompt 链',steps:[
+{num:1,label:'选题判断',prompt:'你是一位资深生活方式编辑。选题方向：某瑞士腕表品牌推出入门级新品，定价 2-3 万元。目标读者：28-35 岁城市白领。请从传播价值、独特性、可执行性、品牌匹配度四维度评分。',output:'传播价值 4，独特性 3，可执行性 4，品牌匹配 4。总分 15——建议调整：从「推荐」转向「为什么这个价位是你进入机械表世界的最好时机」。',note:'编辑判断：独特性是短板——决定采用「文化入门」角度。'},
+{num:2,label:'资料提炼',prompt:'从品牌新闻稿和产品参数中提炼：5个关键事实、产品最值得说的3个细节、品牌没说但读者可能想知道的问题、可用作开头的场景素材。',output:'关键细节：72 小时动力储存——周五摘下周一戴上还在走。这是新用户最直观的体验。开头素材：品牌发源地小镇的湖——表盘颜色来自于此。',note:'编辑判断：「周五摘周一还在走」是最强的消费者语言。用它做开头 hook。'},
+{num:3,label:'角度发散',prompt:'提 5 个内容角度。每角度含：标题方向+核心观点+开头场景+读者共鸣点。',output:'选定角度：「三万块，买一个可以戴 30 年的东西」——核心观点：在快时尚时代，机械表是少有的「长期主义」物品。',note:'编辑判断：最符合品牌调性——克制、有历史感、不和竞品比较。'},
+{num:4,label:'提纲生成',prompt:'发展成详细提纲。开头：具体场景。中段：①为什么是「现在」②为什么是「这块表」③为什么是「30年」。结尾：不是劝买，是劝「想清楚再买」。',output:'提纲获批。中段 1 引用麦肯锡数据。中段 2 聚焦表扣打磨和 72 小时动力储存。结尾以「花 3 万买可以陪你到 60 岁的东西」收束。',note:'编辑判断：逻辑线是「为什么现在→为什么是它→为什么值得」——递进成立。'},
+{num:5,label:'初稿写作',prompt:'根据提纲撰写初稿。开头场景切入。禁用「首先其次」「重新定义」「极致体验」「赋能」。段落长短有呼吸。1500-1800 字。',output:'初稿 1650 字——有结构、有细节、有判断。但产品段略像说明书，结尾稍显说教。',note:'编辑判断：两个问题需改——产品段太硬、结尾太说教。进入审稿。'},
+{num:6,label:'审稿',prompt:'以资深编辑身份审阅。只指出最影响质量的 5 个问题。每个问题：位置+类型+修改建议。不重写全文。',output:'问题 1：产品细节信息顺序混乱。问题 2：出现品牌新闻稿用语。问题 3：结尾反问有说教感。问题 4：消费观变化缺具体数据。问题 5：全文段落偏长。',note:'编辑判断：5 个问题全部成立。逐条修改。'},
+{num:7,label:'定稿',prompt:'根据 5 条审稿意见修改。逐条回应。保留有画面感的部分。标注改了什么、为什么改。',output:'定稿 1580 字——结构流畅、品牌信息自然、语气克制、节奏舒适。可直接发布。总用时：AI 8 分钟+人工 25 分钟=33 分钟。人工全程需 4-6 小时。',note:'最终判断仍然是人做的。AI 加速了从 0 到 1，但从 1 到 10 的打磨是编辑价值的核心。'}
+]};
+
+function renderProf(p){
+  var h='<div class="prof-header"><div class="badge">'+p.badge+'</div><h2>'+p.name+'</h2><p class="small">'+p.profile+'</p></div>';
+  if(p.intro) h+='<div class="prof-section"><div class="intro-block" style="font-size:14px;line-height:1.8">'+p.intro+'</div></div>';
+  h+='<div class="prof-section"><h3>高频场景</h3>';
+  p.scenes.forEach(function(s,i){h+='<div class="scene-card"><div class="scene-num">场景 '+(i+1)+'</div><h4>'+s.title+'</h4><div class="scene-desc">'+s.desc+'</div><div class="prompt-block"><span class="lang">Prompt</span>'+s.prompt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div>';if(s.tip)h+='<div class="usage-tip">'+s.tip+'</div>';h+='</div>'});h+='</div>';
+  h+='<div class="prof-section"><h3>推荐工作链</h3><div class="mini-chain">';p.scenes.slice(0,4).forEach(function(s,i){if(i>0)h+='<span class="mc-arrow">→</span>';h+='<span class="mc-step">'+s.title+'</span>'});h+='</div><p class="small">上一步的输出是下一步的输入。</p></div>';
+  h+='<div class="prof-section"><h3>常见错误与纠正</h3><ul class="mistakes-list">';p.mistakes.forEach(function(m){h+='<li><span class="m-bad">❌ '+m.bad+'</span><span class="m-fix">→ '+m.fix+'</span></li>'});h+='</ul></div>';
+  h+='<div class="prof-section"><h3>速查卡片</h3>';p.quick.forEach(function(q){h+='<div class="quick-card">'+q.text;if(q.model)h+='<span class="qc-model">🔧 模型建议：'+q.model+'</span>';h+='</div>'});h+='</div>';
+  if(p.id===2){h+='<div class="prof-section"><h3>'+EDITOR_CASE.title+'</h3><button class="case-toggle" onclick="this.nextElementSibling.classList.toggle(\'open\');this.textContent=this.nextElementSibling.classList.contains(\'open\')?\'收起\':\'展开完整案例\'">展开完整案例</button><div class="case-body">';EDITOR_CASE.steps.forEach(function(s){h+='<div class="case-step"><span class="cs-num">Step '+s.num+'：'+s.label+'</span><p class="small">📝 Prompt：</p><div class="cs-prompt">'+s.prompt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div><p class="small">📤 AI 输出：</p><div class="cs-output">'+s.output+'</div><div class="cs-note">✏️ '+s.note+'</div></div>'});h+='</div></div>'}document.getElementById('resultWrap').innerHTML=h}
+
+function matchProfession(){var i=document.getElementById('profInput').value.trim().toLowerCase(),m=document.getElementById('matchMsg'),w=document.getElementById('resultWrap');if(!i){m.innerHTML='请输入你的职业';w.style.display='none';return}var b=null,s=0;PROF_DATA.forEach(function(p){var x=0;p.keywords.toLowerCase().split(/\s+/).forEach(function(k){if(i.indexOf(k)!==-1)x+=k.length});if(x>s){s=x;b=p}});if(!b||s<1){m.innerHTML='未匹配。尝试更具体的描述，或从以下选择：';w.style.display='block';renderAllProfs()}else{var ci=i.replace(/\s/g,'');m.innerHTML='匹配到 <strong>'+b.name+'</strong>（'+Math.min(Math.round(s/Math.max(ci.length,2)*100),99)+'%）';w.style.display='block';renderProf(b)}}
+function renderAllProfs(){var h='<div class="card-grid">';PROF_DATA.forEach(function(p){h+='<div class="card card-sm prof-card" data-id="'+(p.id-1)+'" style="cursor:pointer"><span class="card-title">'+p.name+'</span><br><span class="small">'+p.badge+'</span></div>'});h+='</div>';document.getElementById('resultWrap').innerHTML=h;document.querySelectorAll('.prof-card').forEach(function(c){c.addEventListener('click',function(){renderProf(PROF_DATA[parseInt(this.getAttribute('data-id'))])})})}
+
+var SIDEBAR_VISIBLE=false;
+// Init: hide sidebar on home page
+document.getElementById('sidebar').style.display='none';
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  var tabEls=document.querySelectorAll('.tab');
+  if(tab==='home'){tabEls[0].classList.add('active');document.getElementById('page-home').classList.add('active');document.getElementById('sidebar').style.display='none';SIDEBAR_VISIBLE=false}
+  else if(tab==='general'){tabEls[1].classList.add('active');document.getElementById('page-general').classList.add('active');document.getElementById('sidebar').style.display='';SIDEBAR_VISIBLE=true;buildNav()}
+  else if(tab==='special'){tabEls[2].classList.add('active');document.getElementById('page-special').classList.add('active');document.getElementById('sidebar').style.display='none';SIDEBAR_VISIBLE=false}
+  else if(tab==='easy'){tabEls[3].classList.add('active');document.getElementById('page-easy').classList.add('active');document.getElementById('sidebar').style.display='none';SIDEBAR_VISIBLE=false}
+}
+document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){switchTab(this.getAttribute('data-tab'))})});
+document.querySelectorAll('.home-card').forEach(function(c){c.addEventListener('click',function(){switchTab(this.getAttribute('data-goto'))})});
+document.getElementById('btnMatch').addEventListener('click',matchProfession);
+document.querySelectorAll('.sec-header').forEach(function(h){h.addEventListener('click',function(){this.parentElement.classList.toggle('open')})});
+
+function buildNav(){var ul=document.getElementById('chapterNav');ul.innerHTML='';document.querySelectorAll('#page-general .sec').forEach(function(s){var h=s.querySelector('.sec-header h2'),id=s.id,li=document.createElement('li'),a=document.createElement('a');a.textContent=h.textContent;a.addEventListener('click',function(){document.getElementById(id).classList.add('open');document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('#chapterNav a').forEach(function(x){x.classList.remove('active')});a.classList.add('active')});li.appendChild(a);ul.appendChild(li)})}
+buildNav();
+window.addEventListener('scroll',function(){if(!SIDEBAR_VISIBLE)return;var links=document.querySelectorAll('#chapterNav a'),secs=document.querySelectorAll('#page-general .sec'),cur='';secs.forEach(function(s){if(s.getBoundingClientRect().top<160)cur=s.id});links.forEach(function(a){var ha=(a.getAttribute('href')||'');a.classList.toggle('active',ha.indexOf(cur)!==-1||(cur===''&&a===links[0]))})});
+})();
+</script>
+</body>
+</html>
